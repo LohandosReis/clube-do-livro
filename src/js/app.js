@@ -998,6 +998,20 @@ function registrarEventos() {
     });
   };
 
+  const campoMotivoIndicacao = document.getElementById('indicacao-motivo');
+  const ajustarAlturaMotivoIndicacao = () => {
+    campoMotivoIndicacao.style.height = '3.1rem';
+    campoMotivoIndicacao.style.height = `${campoMotivoIndicacao.scrollHeight}px`;
+  };
+
+  campoMotivoIndicacao.addEventListener('input', ajustarAlturaMotivoIndicacao);
+  campoMotivoIndicacao.addEventListener('focus', ajustarAlturaMotivoIndicacao);
+  document.getElementById('form-indicacao').addEventListener('reset', () => {
+    requestAnimationFrame(() => {
+      campoMotivoIndicacao.style.height = '3.1rem';
+    });
+  });
+
   document.getElementById('filtro-tipo').onchange = renderizarTela;
   document.getElementById('filtro-status').onchange = renderizarTela;
   document.getElementById('filtro-genero').onchange = renderizarTela;
