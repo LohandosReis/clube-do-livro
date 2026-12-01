@@ -256,7 +256,7 @@ begin
       raise exception 'Este livro já é a leitura atual do clube.';
     else
       raise exception 'Este livro já está programado como próxima leitura.';
-    end;
+    end if;
   end if;
 
   return new;
