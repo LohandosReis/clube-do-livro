@@ -110,6 +110,7 @@ window.prepararEdicao = (id) => {
     return;
   }
 
+  if (paginaAtualApp !== 'admin') navegarParaPagina('admin');
   ativarAbaAdmin('livro');
   document.getElementById('titulo-form-admin').textContent = `✏️ Editando: ${item.titulo}`;
   document.getElementById('btn-cancelar-edicao').classList.remove('oculto');
