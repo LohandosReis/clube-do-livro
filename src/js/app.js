@@ -254,11 +254,16 @@ async function carregarEncontros() {
 
   estadoApp.encontros = data || [];
   await carregarPerfis();
-  await carregarComunidade();
-  await carregarProgressoLeitura();
-  await carregarMetricasGrupo();
   atualizarPlacar();
   renderizarTela();
+  Promise.allSettled([
+    carregarComunidade(),
+    estadoApp.usuario ? carregarProgressoLeitura() : Promise.resolve(),
+    carregarMetricasGrupo()
+  ]).then(() => {
+    atualizarPlacar();
+    renderizarTela();
+  });
 }
 
 const PAGINAS_APP = {

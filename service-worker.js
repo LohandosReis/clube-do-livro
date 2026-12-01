@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clube-do-livro-shell-v9';
+const CACHE_NAME = 'clube-do-livro-shell-v10';
 const SHELL_FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -120,14 +120,15 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+    const cachedAsset = await cache.match(request);
 
-    try {
-      const response = await fetch(request);
-      if (response.ok) await cache.put(request, response.clone());
-      return response;
-    } catch {
-      const cachedAsset = await cache.match(request);
-      return cachedAsset || Response.error();
-    }
+    const networkUpdate = fetch(request)
+      .then(response => {
+        if (response.ok) cache.put(request, response.clone());
+        return response;
+      })
+      .catch(() => new Response('', { status: 503 }));
+
+    return cachedAsset || networkUpdate || Response.error();
   })());
 });

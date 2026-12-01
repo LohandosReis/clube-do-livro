@@ -86,7 +86,9 @@ const estadoApp = {
   canalNotificacoes: null,
   ehAdminMaster: false,
   recuperacaoSenhaAtiva: false,
-  fotosEmEdicao: []
+  fotosEmEdicao: [],
+  cachePerfisTimestamp: 0,
+  cachePerfisTTL: 120000
 };
 
 function escaparHTML(texto = '') {
@@ -147,7 +149,7 @@ function parseGeneros(generoValor) {
 }
 
 async function fazerUploadFotoComprimida(file, prefixo = 'foto') {
-  const opcoes = { maxSizeMB: 0.3, maxWidthOrHeight: 1280, useWebWorker: true };
+  const opcoes = { maxSizeMB: 0.18, maxWidthOrHeight: 1000, useWebWorker: true };
   const arquivoComprimido = await imageCompression(file, opcoes);
   const nomeArquivo = `${prefixo}-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
 
@@ -162,7 +164,7 @@ async function fazerUploadFotoPerfilComprimida(file, usuarioId) {
   const erroValidacao = validarArquivoFotoPerfil(file);
   if (erroValidacao) throw new Error(erroValidacao);
 
-  const opcoes = { maxSizeMB: 0.3, maxWidthOrHeight: 1280, useWebWorker: true };
+  const opcoes = { maxSizeMB: 0.12, maxWidthOrHeight: 720, useWebWorker: true };
   let arquivoComprimido;
   try {
     arquivoComprimido = await imageCompression(file, opcoes);

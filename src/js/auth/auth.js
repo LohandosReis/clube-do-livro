@@ -154,7 +154,20 @@ async function voltarAoLogin() {
   }
 }
 
-async function carregarPerfis() {
+async function carregarPerfis(opcoes = {}) {
+  const agora = Date.now();
+  if (
+    !opcoes.forcar &&
+    estadoApp.perfis &&
+    Object.keys(estadoApp.perfis).length &&
+    agora - estadoApp.cachePerfisTimestamp < estadoApp.cachePerfisTTL
+  ) {
+    estadoApp.perfilUsuario = estadoApp.usuario
+      ? (estadoApp.perfis[estadoApp.usuario.id] || estadoApp.perfilUsuario)
+      : null;
+    return;
+  }
+
   estadoApp.perfis = {};
   const ehAdmin = Boolean(
     estadoApp.usuario &&
@@ -184,6 +197,7 @@ async function carregarPerfis() {
 
   estadoApp.perfis = mapa;
   estadoApp.perfilUsuario = estadoApp.usuario ? (mapa[estadoApp.usuario.id] || null) : null;
+  estadoApp.cachePerfisTimestamp = Date.now();
 }
 
 async function garantirPerfilUsuario(user, nomeInformado = '', fotoUrl = '') {
@@ -480,7 +494,7 @@ async function salvarMeuPerfil(event) {
   }
 
   try {
-    await carregarPerfis();
+    await carregarPerfis({ forcar: true });
     await carregarComunidade();
     await carregarMetricasGrupo();
     if (!await carregarMeuPerfil()) {
@@ -920,7 +934,7 @@ window.alternarPermissaoResenha = async (userId, novoValor) => {
     return alert('Não foi possível alterar permissão: ' + error.message);
   }
 
-  await carregarPerfis();
+  await carregarPerfis({ forcar: true });
   atualizarInterfaceSessao();
 };
 
@@ -943,6 +957,6 @@ window.editarPerfilMembro = async (userId) => {
     .eq('id', userId);
   if (error) return alert('Erro ao editar perfil: ' + error.message);
 
-  await carregarPerfis();
+  await carregarPerfis({ forcar: true });
   atualizarInterfaceSessao();
 };

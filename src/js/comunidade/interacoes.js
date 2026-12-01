@@ -634,7 +634,7 @@ function renderizarIndicacoes() {
 async function carregarComunidade() {
   const [resAv, resCom, resCurtidas, resRespostas, resInd, resVot] = await Promise.allSettled([
     supabaseClient.from('avaliacoes_livro').select('*'),
-    supabaseClient.from('comentarios_livro').select('*').order('criado_em', { ascending: true }),
+    supabaseClient.from('comentarios_livro').select('*').order('criado_em', { ascending: false }).limit(80),
     supabaseClient.from('curtidas_comentarios_livro').select('*'),
     supabaseClient.from('respostas_comentarios_livro').select('*').order('criado_em', { ascending: true }),
     supabaseClient.from('indicacoes_livro').select('*').order('criado_em', { ascending: false }),

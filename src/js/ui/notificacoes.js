@@ -24,7 +24,7 @@ async function carregarNotificacoes() {
     .select('*')
     .eq('destinatario_id', estadoApp.usuario.id)
     .order('criado_em', { ascending: false })
-    .limit(50);
+    .limit(20);
 
   if (error) {
     console.warn('Erro ao carregar notificações:', error.message);

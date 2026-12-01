@@ -39,6 +39,7 @@ const LITERATURAS_ESCRITORES = [
 let literaturaAtivaEscritores = 'todos';
 let escritorSelecionado = null;
 let inicializacaoEscritoresConcluida = false;
+const CACHE_ESCRITORES_TTL = 10 * 60 * 1000;
 
 function criarIniciaisEscritor(nome) {
   return String(nome)
@@ -73,6 +74,16 @@ async function carregarAutoresPorLiteratura(literaturaId) {
   const painel = document.getElementById('painel-escritor-selecionado');
   painel.classList.add('oculto');
   container.classList.remove('oculto');
+
+  const chaveCache = `escritores-${literatura.id}`;
+  try {
+    const cache = JSON.parse(sessionStorage.getItem(chaveCache) || 'null');
+    if (cache && Date.now() - cache.timestamp < CACHE_ESCRITORES_TTL && Array.isArray(cache.autores)) {
+      renderizarListaEscritores(cache.autores, literatura.nome);
+      return;
+    }
+  } catch {}
+
   container.textContent = 'Buscando escritores...';
 
   try {
@@ -93,6 +104,17 @@ async function carregarAutoresPorLiteratura(literaturaId) {
       autores.length ? autores : literatura.autores.map(nome => ({ name: nome, nomeExibicao: nome })),
       literatura.nome
     );
+    try {
+      sessionStorage.setItem(
+        `escritores-${literatura.id}`,
+        JSON.stringify({
+          timestamp: Date.now(),
+          autores: autores.length
+            ? autores
+            : literatura.autores.map(nome => ({ name: nome, nomeExibicao: nome }))
+        })
+      );
+    } catch {}
   } catch (error) {
     console.error('Erro ao carregar escritores:', error);
     container.innerHTML = '<p class="mensagem-conta erro">Não foi possível carregar os escritores agora.</p>';
