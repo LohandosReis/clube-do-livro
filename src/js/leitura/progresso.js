@@ -318,7 +318,103 @@ window.apagarEdicaoLeitura = async () => {
   alert('Sua edição foi apagada. Seus registros diários foram mantidos.');
 };
 
-window.salvarProgressoLeitura = async (dataLeitura, paginas) => {
+function obterPosicaoAnteriorLeitura(dataLeitura, atual, excluirData = null) {
+  return estadoApp.progressoLeitura
+    .filter(item =>
+      String(item.encontro_id) === String(atual.id) &&
+      item.data_leitura < dataLeitura &&
+      item.data_leitura !== excluirData
+    )
+    .reduce((total, item) => total + (Number(item.paginas_lidas) || 0), 0);
+}
+
+window.atualizarCampoPaginaLeitura = () => {
+  const campoData = document.getElementById('progresso-data');
+  const campoPagina = document.getElementById('progresso-paginas');
+  const feedback = document.getElementById('progresso-paginas-feedback');
+  if (!campoData || !campoPagina || !feedback) return;
+
+  const atual = estadoApp.encontros.find(
+    item => item.status === 'atual' && (item.tipo_postagem || 'clube') === 'clube'
+  );
+  if (!atual) return;
+
+  const dataLeitura = campoData.value;
+  const paginaAtual = parseInt(campoPagina.value, 10);
+  const totalEdicao = Number(estadoApp.edicaoLeitura?.paginas_totais) || 0;
+  const registroExistente = dataLeitura
+    ? estadoApp.progressoLeitura.find(item =>
+        String(item.encontro_id) === String(atual.id) &&
+        item.data_leitura === dataLeitura
+      )
+    : null;
+
+  if (totalEdicao > 0) campoPagina.max = String(totalEdicao);
+
+  if (!dataLeitura) {
+    feedback.textContent = 'Selecione a data e informe a página em que você parou.';
+    feedback.className = 'feedback-campo';
+    return;
+  }
+  if (!Number.isInteger(paginaAtual) || paginaAtual < 0) {
+    feedback.textContent = 'Informe o número da página atual. O cálculo será mostrado aqui.';
+    feedback.className = 'feedback-campo';
+    return;
+  }
+
+  const posicaoAnterior = obterPosicaoAnteriorLeitura(dataLeitura, atual);
+  const paginasCalculadas = paginaAtual - posicaoAnterior;
+
+  if (totalEdicao > 0 && paginaAtual > totalEdicao) {
+    feedback.textContent = `A página atual não pode ultrapassar ${totalEdicao}, o total da sua edição.`;
+    feedback.className = 'feedback-campo erro';
+    return;
+  }
+  if (paginasCalculadas < 0) {
+    feedback.textContent = `Esta página está antes da posição anterior (${posicaoAnterior}). Confira a data ou a página informada.`;
+    feedback.className = 'feedback-campo erro';
+    return;
+  }
+
+  if (registroExistente) {
+    const posicaoAnteriorExcluindoDia = estadoApp.progressoLeitura
+      .filter(item =>
+        String(item.encontro_id) === String(atual.id) &&
+        item.data_leitura < dataLeitura
+      )
+      .reduce((total, item) => total + (Number(item.paginas_lidas) || 0), 0);
+    const diferencaEdicao = paginaAtual - posicaoAnteriorExcluindoDia;
+    feedback.textContent = diferencaEdicao === paginasCalculadas
+      ? `Neste dia você lerá automaticamente ${paginasCalculadas} página${paginasCalculadas === 1 ? '' : 's'}.`
+      : `Após substituir este registro, você terá lido automaticamente ${diferencaEdicao} página${diferencaEdicao === 1 ? '' : 's'} neste dia.`;
+  } else {
+    feedback.textContent = `Neste dia você lerá automaticamente ${paginasCalculadas} página${paginasCalculadas === 1 ? '' : 's'}.`;
+  }
+  feedback.className = 'feedback-campo sucesso';
+};
+
+window.prepararPaginaLeituraPorData = () => {
+  const campoData = document.getElementById('progresso-data');
+  const campoPagina = document.getElementById('progresso-paginas');
+  if (!campoData || !campoPagina) return;
+
+  const atual = estadoApp.encontros.find(
+    item => item.status === 'atual' && (item.tipo_postagem || 'clube') === 'clube'
+  );
+  if (!atual || !campoData.value) return;
+
+  const registro = estadoApp.progressoLeitura.find(item =>
+    String(item.encontro_id) === String(atual.id) &&
+    item.data_leitura === campoData.value
+  );
+  const posicaoAnterior = obterPosicaoAnteriorLeitura(campoData.value, atual);
+  campoPagina.value = registro
+    ? posicaoAnterior + (Number(registro.paginas_lidas) || 0)
+    : posicaoAnterior;
+  window.atualizarCampoPaginaLeitura();
+};
+
+window.salvarProgressoLeitura = async (dataLeitura, paginaAtualInformada) => {
   if (!estadoApp.usuario) {
     alert('Entre na sua conta para registrar sua leitura.');
     document.getElementById('secao-conta-usuario').classList.remove('oculto');
@@ -340,10 +436,14 @@ window.salvarProgressoLeitura = async (dataLeitura, paginas) => {
     return alert('Antes de registrar páginas, informe sua edição e o total de páginas da sua cópia.');
   }
 
-  const paginasInt = parseInt(paginas, 10);
+  const paginaAtualInt = parseInt(paginaAtualInformada, 10);
   if (!dataLeitura) return alert('Selecione a data da leitura.');
-  if (!Number.isInteger(paginasInt) || paginasInt < 0) {
-    return alert('Informe uma quantidade válida de páginas.');
+  if (!Number.isInteger(paginaAtualInt) || paginaAtualInt < 0) {
+    return alert('Informe a página em que você parou.');
+  }
+  const totalEdicao = Number(estadoApp.edicaoLeitura.paginas_totais);
+  if (paginaAtualInt > totalEdicao) {
+    return alert(`A página atual não pode ultrapassar ${totalEdicao}, o total da sua edição.`);
   }
   const hoje = new Date();
   const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
@@ -353,9 +453,19 @@ window.salvarProgressoLeitura = async (dataLeitura, paginas) => {
   const registroExistente = estadoApp.progressoLeitura.find(item =>
     String(item.encontro_id) === String(atual.id) && item.data_leitura === dataLeitura
   );
+  const posicaoAnterior = estadoApp.progressoLeitura
+    .filter(item =>
+      String(item.encontro_id) === String(atual.id) &&
+      item.data_leitura < dataLeitura
+    )
+    .reduce((total, item) => total + (Number(item.paginas_lidas) || 0), 0);
+  const paginasInt = paginaAtualInt - posicaoAnterior;
+  if (paginasInt < 0) {
+    return alert(`Esta página está antes da posição anterior (${posicaoAnterior}). Confira a data ou a página informada.`);
+  }
   if (registroExistente &&
       Number(registroExistente.paginas_lidas) !== paginasInt &&
-      !confirm('Já existe um registro nesta data. Deseja substituir a quantidade de páginas?')) return;
+      !confirm(`Já existe um registro nesta data. Ao salvar a página ${paginaAtualInt}, o aplicativo substituirá o registro por ${paginasInt} página${paginasInt === 1 ? '' : 's'} lida${paginasInt === 1 ? '' : 's'} neste dia. Deseja continuar?`)) return;
 
   const { error } = await supabaseClient
     .from('progresso_leitura')

@@ -848,6 +848,17 @@ function registrarEventos() {
     }
   };
 
+  document.getElementById('progresso-data').addEventListener('change', () => {
+    if (typeof prepararPaginaLeituraPorData === 'function') {
+      prepararPaginaLeituraPorData();
+    }
+  });
+  document.getElementById('progresso-paginas').addEventListener('input', () => {
+    if (typeof atualizarCampoPaginaLeitura === 'function') {
+      atualizarCampoPaginaLeitura();
+    }
+  });
+
   document.getElementById('form-metas-leitura').onsubmit = async (event) => {
     event.preventDefault();
     const botao = document.getElementById('btn-salvar-metas');

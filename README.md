@@ -148,6 +148,8 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 - As publicações da estante não incluem anotações pessoais. O Admin Master consulta a lista de livros e estatísticas por membro por uma função SQL autorizada; anotações privadas ficam em tabela separada, inacessível a outros membros e ao administrador.
 - As estatísticas pessoais da estante resumem livros cadastrados, leituras em andamento, livros concluídos e páginas registradas.
 - Um usuário autenticado pode registrar quantas páginas leu em cada data.
+- Ao registrar uma leitura, o usuário informa em que página parou; o aplicativo calcula automaticamente a quantidade de páginas lidas naquele dia usando o progresso anterior.
+- Ao editar um registro já existente, o campo também mostra a página acumulada daquele dia e permite substituir o registro sem recálculo manual.
 - Os registros são separados por usuário e pela leitura atual.
 - A edição, editora/formato e quantidade total de páginas do exemplar são cadastradas separadamente por membro e livro. Novos registros de leitura exigem essa configuração.
 - O progresso pessoal, as páginas restantes e o ritmo até o encontro usam o total de páginas do exemplar do próprio membro.

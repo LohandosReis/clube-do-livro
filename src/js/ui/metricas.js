@@ -212,6 +212,9 @@ function renderizarAcompanhamentoLeitura() {
   if (campoData) {
     campoData.value = campoData.value || formatoDataLocal(new Date());
   }
+  if (typeof prepararPaginaLeituraPorData === 'function') {
+    prepararPaginaLeituraPorData();
+  }
 
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
