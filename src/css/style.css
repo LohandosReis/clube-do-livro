@@ -2843,6 +2843,13 @@ details.spoiler-box summary {
   min-height: 0;
 }
 
+#indicacao-restricao {
+  display: block;
+  min-height: 1.2rem;
+  margin: 0 0 0.65rem;
+  font-size: 0.8rem;
+}
+
 .indicacao-resultados-busca .item-api {
   min-width: 210px;
   display: grid;

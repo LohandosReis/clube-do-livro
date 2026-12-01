@@ -128,6 +128,7 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 - Ordenação das indicações pela quantidade de votos.
 - Cada membro possui um único voto ativo entre todas as indicações. Votar em outro livro transfere o voto após confirmação.
 - O Admin Master pode promover uma indicação diretamente para próxima leitura; o livro é criado no status de próxima leitura e removido da lista de indicações.
+- Indicações duplicadas são bloqueadas por título e autor, comparando maiúsculas, acentos e espaços. Livros já indicados, em leitura atual, próximos ou concluídos não podem ser indicados novamente.
 - Exclusão do próprio comentário ou indicação.
 - Visitantes sem login podem apenas visualizar conteúdo já publicado; formulários, votação, avaliação e comentários só aparecem para membros autenticados.
 - O Admin Master pode moderar publicações públicas de membros — resenhas, comentários, respostas, indicações, avaliações, votos e cartões compartilhados — pelas respectivas seções do site. Também pode editar nomes e fotos públicos dos perfis.

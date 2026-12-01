@@ -1084,6 +1084,29 @@ function registrarEventos() {
     });
   };
 
+  let temporizadorRestricaoIndicacao = null;
+  ['indicacao-titulo', 'indicacao-autor'].forEach(idCampo => {
+    document.getElementById(idCampo).addEventListener('input', () => {
+      clearTimeout(temporizadorRestricaoIndicacao);
+      temporizadorRestricaoIndicacao = setTimeout(() => {
+        if (typeof verificarIndicacaoSelecionada === 'function') {
+          verificarIndicacaoSelecionada();
+        }
+      }, 300);
+    });
+  });
+  document.getElementById('form-indicacao').addEventListener('reset', () => {
+    setTimeout(() => {
+      const feedback = document.getElementById('indicacao-restricao');
+      const botao = document.getElementById('btn-enviar-indicacao');
+      if (feedback) {
+        feedback.textContent = '';
+        feedback.className = 'feedback-campo';
+      }
+      if (botao) botao.disabled = false;
+    });
+  });
+
   document.getElementById('btn-buscar-indicacao').addEventListener('click', buscarIndicacaoAutomatica);
   let temporizadorBuscaIndicacao = null;
   document.getElementById('indicacao-busca').addEventListener('keydown', event => {

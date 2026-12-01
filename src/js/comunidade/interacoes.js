@@ -224,10 +224,79 @@ window.editarComentario = async (comentarioId) => {
   renderizarTela();
 };
 
+function normalizarTituloAutor(texto = '') {
+  return String(texto)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+async function verificarRestricaoIndicacao(titulo, autor) {
+  const chaveTitulo = normalizarTituloAutor(titulo);
+  const chaveAutor = normalizarTituloAutor(autor);
+  if (!chaveTitulo || !chaveAutor) return '';
+
+  const indicacaoAtiva = (estadoApp.indicacoes || []).find(indicacao =>
+    normalizarTituloAutor(indicacao.titulo) === chaveTitulo &&
+    normalizarTituloAutor(indicacao.autor) === chaveAutor
+  );
+  if (indicacaoAtiva) {
+    return `“${indicacaoAtiva.titulo}” já está na lista de indicações. Escolha outro livro ou vote na indicação existente.`;
+  }
+
+  const livroExistente = (estadoApp.encontros || []).find(livro =>
+    normalizarTituloAutor(livro.titulo) === chaveTitulo &&
+    normalizarTituloAutor(livro.autor) === chaveAutor &&
+    ['lido', 'atual', 'proximo'].includes(livro.status)
+  );
+  if (!livroExistente) return '';
+  if (livroExistente.status === 'lido') {
+    return `“${livroExistente.titulo}” já foi concluído pelo clube e não pode ser indicado novamente.`;
+  }
+  if (livroExistente.status === 'atual') {
+    return `“${livroExistente.titulo}” já é a leitura atual do clube.`;
+  }
+  return `“${livroExistente.titulo}” já está programado como próxima leitura do clube.`;
+}
+
+window.verificarIndicacaoSelecionada = async () => {
+  const titulo = document.getElementById('indicacao-titulo')?.value.trim() || '';
+  const autor = document.getElementById('indicacao-autor')?.value.trim() || '';
+  const feedback = document.getElementById('indicacao-restricao');
+  const botao = document.getElementById('btn-enviar-indicacao');
+  if (!feedback || !botao) return;
+  if (!titulo || !autor) {
+    feedback.textContent = '';
+    feedback.className = 'feedback-campo';
+    botao.disabled = false;
+    return;
+  }
+
+  const restricao = await verificarRestricaoIndicacao(titulo, autor);
+  if (restricao) {
+    feedback.textContent = `⚠ ${restricao}`;
+    feedback.className = 'feedback-campo erro';
+    botao.disabled = true;
+  } else {
+    feedback.textContent = '✓ Este livro ainda não está indicado ou na biblioteca do clube.';
+    feedback.className = 'feedback-campo sucesso';
+    botao.disabled = false;
+  }
+};
+
 async function criarIndicacaoLivro({ titulo, autor, genero, motivo, botao }) {
   if (!estadoApp.usuario) {
     alert('Faça login ou cadastre-se para indicar um livro.');
     document.getElementById('secao-conta-usuario').classList.remove('oculto');
+    return;
+  }
+
+  const restricao = await verificarRestricaoIndicacao(titulo, autor);
+  if (restricao) {
+    alert(restricao);
     return;
   }
 

@@ -184,6 +184,95 @@ create table if not exists public.indicacoes_livro (
   criado_em timestamptz not null default now()
 );
 
+create extension if not exists unaccent with schema extensions;
+
+create or replace function public.clube_normalizar_livro(p_texto text)
+returns text
+language sql
+immutable
+set search_path = public, extensions, pg_temp
+as $$
+  select regexp_replace(
+    trim(regexp_replace(
+      lower(extensions.unaccent(coalesce(p_texto, ''))),
+      '[^a-z0-9]+',
+      ' ',
+      'g'
+    )),
+    '\s+',
+    ' ',
+    'g'
+  )::text;
+$$;
+
+create or replace function public.clube_validar_indicacao()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, extensions, pg_temp
+as $$
+declare
+  v_indicacao record;
+  v_livro record;
+  v_titulo text := public.clube_normalizar_livro(new.titulo);
+  v_autor text := public.clube_normalizar_livro(new.autor);
+begin
+  if char_length(trim(coalesce(v_titulo, ''))) = 0
+    or char_length(trim(coalesce(v_autor, ''))) = 0 then
+    raise exception 'Título e autor são obrigatórios.'
+      using errcode = '23514';
+  end if;
+
+  select *
+  into v_indicacao
+  from public.indicacoes_livro
+  where public.clube_normalizar_livro(titulo) = v_titulo
+    and public.clube_normalizar_livro(autor) = v_autor
+    and id <> coalesce(new.id, -1)
+  limit 1;
+  if v_indicacao.id is not null then
+    raise exception 'Este livro já está na lista de indicações.'
+      using errcode = '23505';
+  end if;
+
+  select *
+  into v_livro
+  from public.encontros
+  where public.clube_normalizar_livro(titulo) = v_titulo
+    and public.clube_normalizar_livro(autor) = v_autor
+    and status in ('lido', 'atual', 'proximo')
+  order by
+    case status
+      when 'atual' then 1
+      when 'proximo' then 2
+      when 'lido' then 3
+      else 4
+    end
+  limit 1;
+  if v_livro.id is not null then
+    if v_livro.status = 'lido' then
+      raise exception 'Este livro já foi concluído pelo clube.';
+    elsif v_livro.status = 'atual' then
+      raise exception 'Este livro já é a leitura atual do clube.';
+    else
+      raise exception 'Este livro já está programado como próxima leitura.';
+    end;
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.clube_normalizar_livro(text) from public, anon, authenticated;
+grant execute on function public.clube_normalizar_livro(text) to authenticated;
+
+revoke all on function public.clube_validar_indicacao() from public, anon, authenticated;
+
+drop trigger if exists clube_validar_indicacao on public.indicacoes_livro;
+create trigger clube_validar_indicacao
+  before insert or update on public.indicacoes_livro
+  for each row execute function public.clube_validar_indicacao();
+
 create table if not exists public.votos_indicacao (
   indicacao_id bigint not null references public.indicacoes_livro(id) on delete cascade,
   usuario_id uuid not null references auth.users(id) on delete cascade,

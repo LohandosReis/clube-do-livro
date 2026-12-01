@@ -171,6 +171,7 @@ function preencherIndicacaoComLivro(livro) {
   }
   document.getElementById('indicacao-resultados-busca').innerHTML =
     `<small>✅ ${escaparHTML(livro.titulo)} selecionado. Confira os dados antes de indicar.</small>`;
+  window.verificarIndicacaoSelecionada();
   campoTitulo.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
