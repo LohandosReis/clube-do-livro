@@ -566,6 +566,12 @@ function registrarEventos() {
       case 'abrir-meu-perfil':
         abrirPainelPerfil();
         break;
+      case 'abrir-notificacoes':
+        document.getElementById('painel-notificacoes').classList.toggle('oculto');
+        break;
+      case 'abrir-notificacao':
+        abrirNotificacao(id, acao.dataset.url);
+        break;
       case 'editar-modulo':
         prepararEdicao(Number(id));
         break;
@@ -684,6 +690,11 @@ function registrarEventos() {
     navegarParaPagina('conta');
     if (estadoApp.recuperacaoSenhaAtiva) ativarModoRecuperacaoSenha();
   };
+  document.getElementById('btn-fechar-notificacoes').onclick = () => {
+    document.getElementById('painel-notificacoes').classList.add('oculto');
+  };
+  document.getElementById('btn-marcar-notificacoes').onclick = marcarNotificacoesComoLidas;
+  document.getElementById('btn-ativar-notificacoes').onclick = ativarNotificacoesPush;
 
   configurarSeletorFotoPerfil('perfil-foto', 'perfil-foto-atual', 'perfil-foto-feedback');
   configurarSeletorFotoPerfil('user-cad-foto', 'user-cad-foto-preview', 'user-cad-foto-feedback');

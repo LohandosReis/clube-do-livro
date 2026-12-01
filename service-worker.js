@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clube-do-livro-shell-v8';
+const CACHE_NAME = 'clube-do-livro-shell-v9';
 const SHELL_FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -16,6 +16,7 @@ const SHELL_FILES = [
   './src/js/leitura/cartao.js',
   './src/js/leitura/estante-pessoal.js',
   './src/js/ui/perfis.js',
+  './src/js/ui/notificacoes.js',
   './src/js/ui/metricas.js',
   './src/js/ui/biblioteca.js',
   './src/js/ui/visitas.js',
@@ -26,6 +27,52 @@ const SHELL_URLS = new Set(
 );
 const INDEX_URL = new URL('./index.html', self.registration.scope);
 const CACHE_PREFIX = 'clube-do-livro-shell-';
+
+self.addEventListener('push', event => {
+  let dados = {};
+  try {
+    dados = event.data ? event.data.json() : {};
+  } catch {
+    dados = { titulo: 'Clube do Livro', mensagem: 'Você tem uma nova atividade.' };
+  }
+
+  const tipo = dados.tipo || 'postagem';
+  const emojis = {
+    comentario: '💬',
+    resposta: '↩️',
+    curtida: '❤️',
+    progresso: '📊',
+    postagem: '📚',
+    indicacao: '📌',
+    resenha: '✍️'
+  };
+  const titulo = `${emojis[tipo] || '🔔'} ${dados.titulo || 'Nova notificação'}`;
+  const opcoes = {
+    body: dados.mensagem || 'Abra o app para ver os detalhes.',
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
+    data: { url: dados.url_destino || './' },
+    tag: dados.tag || `clube-${Date.now()}`
+  };
+
+  event.waitUntil(self.registration.showNotification(titulo, opcoes));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const destino = event.notification.data?.url || './';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(lista => {
+      for (const cliente of lista) {
+        if ('focus' in cliente) {
+          cliente.navigate(destino);
+          return cliente.focus();
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(destino);
+    })
+  );
+});
 
 self.addEventListener('install', event => {
   event.waitUntil(

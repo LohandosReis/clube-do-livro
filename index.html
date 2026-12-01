@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-vapid-public-key="">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,6 +36,16 @@
       <button type="button" id="btn-instalar-app" class="btn-secundario oculto">Instalar app</button>
       <button
         type="button"
+        id="btn-notificacoes"
+        class="btn-notificacoes oculto"
+        data-action="abrir-notificacoes"
+        aria-label="Abrir notificações"
+        title="Notificações"
+      >
+        🔔 <span id="notificacoes-contador" class="notificacoes-contador oculto">0</span>
+      </button>
+      <button
+        type="button"
         id="badge-usuario-logado"
         class="badge-usuario oculto"
         data-action="abrir-meu-perfil"
@@ -58,6 +68,22 @@
   </header>
 
   <main>
+    <aside id="painel-notificacoes" class="painel-notificacoes oculto" aria-label="Notificações">
+      <div class="painel-notificacoes-cabecalho">
+        <div>
+          <h3>🔔 Notificações</h3>
+          <small id="notificacoes-status">Ative as notificações do navegador para receber novidades mesmo fora do app.</small>
+        </div>
+        <button type="button" id="btn-fechar-notificacoes" class="btn-secundario btn-mini">Fechar</button>
+      </div>
+      <div class="acoes-notificacoes">
+        <button type="button" id="btn-ativar-notificacoes" class="btn-primario btn-mini">Ativar no celular</button>
+        <button type="button" id="btn-marcar-notificacoes" class="btn-secundario btn-mini">Marcar todas como lidas</button>
+      </div>
+      <div id="lista-notificacoes" class="lista-notificacoes" aria-live="polite">
+        <p class="texto-suave">Nenhuma notificação.</p>
+      </div>
+    </aside>
     <div class="pagina-cabecalho">
       <button type="button" id="btn-voltar-pagina" class="btn-voltar oculto">← Voltar</button>
       <div>
@@ -782,6 +808,7 @@
   <script src="src/js/leitura/cartao.js"></script>
   <script src="src/js/leitura/estante-pessoal.js"></script>
   <script src="src/js/ui/perfis.js"></script>
+  <script src="src/js/ui/notificacoes.js"></script>
   <script src="src/js/ui/metricas.js"></script>
   <script src="src/js/ui/biblioteca.js"></script>
   <script src="src/js/ui/visitas.js"></script>

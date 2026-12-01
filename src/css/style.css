@@ -153,6 +153,130 @@ main {
   box-shadow: none;
 }
 
+.btn-notificacoes {
+  position: relative;
+  width: auto;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--cor-borda);
+  background: #fff;
+  color: var(--texto);
+  box-shadow: none;
+}
+
+.notificacoes-contador {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #b94a3c;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.painel-notificacoes {
+  position: fixed;
+  z-index: 50;
+  top: 92px;
+  right: max(1rem, calc((100vw - 1200px) / 2));
+  width: min(420px, calc(100vw - 2rem));
+  max-height: min(680px, calc(100vh - 120px));
+  overflow-y: auto;
+  padding: 1rem;
+  background: #fffdf9;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  box-shadow: 0 18px 48px rgba(36, 66, 107, 0.22);
+}
+
+.painel-notificacoes-cabecalho,
+.acoes-notificacoes {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.painel-notificacoes-cabecalho h3 {
+  margin: 0 0 0.25rem;
+}
+
+.acoes-notificacoes {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 0.8rem 0;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.lista-notificacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.notificacao-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.75rem;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-sm);
+  color: var(--texto);
+  box-shadow: none;
+}
+
+.notificacao-item:hover {
+  background: #edf3f9;
+  border-color: var(--cor-borda-hover);
+  transform: none;
+  box-shadow: none;
+}
+
+.notificacao-item.nao-lida {
+  border-left: 4px solid var(--ambar);
+  background: #fffaf0;
+}
+
+.notificacao-emoji {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cor-superficie-suave);
+  font-size: 1.2rem;
+}
+
+.notificacao-conteudo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.notificacao-conteudo strong,
+.notificacao-conteudo span,
+.notificacao-conteudo small {
+  overflow-wrap: anywhere;
+}
+
+.notificacao-conteudo span {
+  color: var(--texto-suave);
+  line-height: 1.4;
+}
+
 .pagina-cabecalho {
   display: flex;
   align-items: center;
@@ -2927,6 +3051,17 @@ details.spoiler-box summary {
   .galeria-fotos img {
     width: 175px;
     height: 135px;
+  }
+
+  .btn-notificacoes {
+    min-width: 44px;
+  }
+
+  .painel-notificacoes {
+    top: 78px;
+    right: 1rem;
+    width: calc(100vw - 2rem);
+    max-height: calc(100vh - 96px);
   }
 
   .escritores-busca,

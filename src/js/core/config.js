@@ -82,6 +82,8 @@ const estadoApp = {
   usuario: null,
   perfilUsuario: null,
   detalhesPerfilUsuario: null,
+  notificacoes: [],
+  canalNotificacoes: null,
   ehAdminMaster: false,
   recuperacaoSenhaAtiva: false,
   fotosEmEdicao: []

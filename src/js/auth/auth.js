@@ -92,6 +92,11 @@ function ativarModoRecuperacaoSenha() {
   estadoApp.perfilUsuario = null;
   estadoApp.detalhesPerfilUsuario = null;
   estadoApp.perfis = {};
+  if (estadoApp.canalNotificacoes) {
+    supabaseClient.removeChannel(estadoApp.canalNotificacoes);
+    estadoApp.canalNotificacoes = null;
+  }
+  estadoApp.notificacoes = [];
   limparEstantePessoal();
   estadoApp.ehAdminMaster = false;
   estadoApp.progressoLeitura = [];
@@ -654,6 +659,8 @@ async function verificarSessao() {
   await carregarProgressoLeitura();
 
   atualizarInterfaceSessao();
+  await carregarNotificacoes();
+  iniciarRealtimeNotificacoes();
 }
 
 async function entrarComoMembro(email, password) {
@@ -679,6 +686,8 @@ async function entrarComoMembro(email, password) {
     document.getElementById('form-user-login').reset();
     ocultarSenhasExibidas();
     atualizarInterfaceSessao();
+    await carregarNotificacoes();
+    iniciarRealtimeNotificacoes();
     concluirFluxoConta();
   } catch (error) {
     mostrarMensagemConta(traduzirErroAutenticacao(error), 'erro');
@@ -741,6 +750,8 @@ async function cadastrarMembro({ nome, email, password, confirmarSenha, fotoArqu
       document.getElementById('user-cad-confirma-feedback').textContent = '';
       ocultarSenhasExibidas();
       atualizarInterfaceSessao();
+      await carregarNotificacoes();
+      iniciarRealtimeNotificacoes();
       concluirFluxoConta();
       alert('Conta criada com sucesso! Bem-vindo(a) ao Clube do Livro.');
     } else {
@@ -863,6 +874,11 @@ async function sairDaConta() {
   estadoApp.perfilUsuario = null;
   estadoApp.detalhesPerfilUsuario = null;
   estadoApp.perfis = {};
+  if (estadoApp.canalNotificacoes) {
+    supabaseClient.removeChannel(estadoApp.canalNotificacoes);
+    estadoApp.canalNotificacoes = null;
+  }
+  estadoApp.notificacoes = [];
   limparEstantePessoal();
   estadoApp.progressoLeitura = [];
   estadoApp.metasLeitura = null;

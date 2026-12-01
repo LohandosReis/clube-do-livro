@@ -174,6 +174,13 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 - A publicação do cartão no site é opt-in e pode ser retirada pela própria pessoa.
 - O autor pode retirar o cartão diretamente na seção pública ou pelo painel de compartilhamento; curtidas e comentários do cartão são removidos, mas os registros diários e as métricas pessoais permanecem.
 
+### Notificações
+
+- O ícone de sino no cabeçalho mostra comentários, respostas, curtidas, novos progressos, postagens, resenhas e indicações.
+- O usuário pode marcar todas as notificações como lidas e ativar notificações do navegador.
+- Android e computadores compatíveis podem receber Web Push com o app fechado após instalar o PWA e configurar as chaves VAPID.
+- O iPhone pode oferecer suporte limitado conforme a versão do iOS e o navegador; o sino continua funcionando dentro do app.
+
 ### Métricas do grupo
 
 - Mostra totais do livro atual, hoje, semana e mês.
@@ -368,6 +375,15 @@ O script:
 - cria uma função protegida que permite ao Admin Master consultar estatísticas e livros das estantes por membro, sem expor anotações pessoais.
 
 O script foi escrito para preservar tabelas existentes e adicionar colunas quando necessário. Se já executou uma versão anterior, execute novamente o arquivo completo para aplicar as tabelas, políticas e permissões mais recentes.
+
+### Configurar notificações Web Push
+
+1. Gere um par de chaves VAPID em um ambiente Node.js com `npx web-push generate-vapid-keys`.
+2. Configure `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e opcionalmente `VAPID_SUBJECT` nos secrets da Edge Function `notificacoes-push`.
+3. Coloque a mesma chave pública em `data-vapid-public-key` no elemento `<html>` de `index.html`.
+4. Implante a função em `supabase/functions/notificacoes-push/index.ts` com o Supabase CLI.
+5. Crie um Database Webhook no Supabase para a tabela `notificacoes_clube`, evento `INSERT`, apontando para `https://SEU-PROJETO.supabase.co/functions/v1/notificacoes-push`.
+6. Use o mesmo domínio HTTPS do site como `VAPID_SUBJECT` ou configure um e-mail de contato válido.
 
 ### 2. Configurar autenticação
 
