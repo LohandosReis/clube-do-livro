@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clube-do-livro-shell-v7';
+const CACHE_NAME = 'clube-do-livro-shell-v8';
 const SHELL_FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -10,6 +10,7 @@ const SHELL_FILES = [
   './src/js/core/config.js',
   './src/js/auth/auth.js',
   './src/js/livros/api.js',
+  './src/js/livros/escritores.js',
   './src/js/comunidade/interacoes.js',
   './src/js/leitura/progresso.js',
   './src/js/leitura/cartao.js',

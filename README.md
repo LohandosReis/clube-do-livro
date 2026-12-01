@@ -80,6 +80,9 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 
 ### Catálogo e histórico
 
+- A página pública **Escritores** separa autores por literaturas, permite pesquisa por nome e abre o perfil do autor com obras ordenadas por relevância aproximada.
+- Cada obra mostra capa, ano, assuntos e avaliação; ao clicar no título ou capa, uma sinopse curta é consultada na Open Library quando disponível.
+- Os resultados usam grade responsiva e não exigem conta ou migração adicional no Supabase.
 - Postagens separadas em:
   - `clube`: livros e encontros administrados pelo clube;
   - `individual`: leituras e resenhas publicadas por membros habilitados.
@@ -268,7 +271,8 @@ clube-do-livro/
         │   ├── cartao.js
         │   └── estante-pessoal.js
         ├── livros/
-        │   └── api.js
+        │   ├── api.js
+        │   └── escritores.js
         └── ui/
             ├── biblioteca.js
             ├── metricas.js
@@ -286,6 +290,7 @@ clube-do-livro/
 | `src/js/core/config.js` | Cliente Supabase, configurações, estado global e utilitários compartilhados. |
 | `src/js/auth/auth.js` | Sessão, login, cadastro, perfis, diretório e recuperação de senha. |
 | `src/js/livros/api.js` | Consultas às APIs externas de livros. |
+| `src/js/livros/escritores.js` | Busca de escritores, filtros por literatura, obras e sinopses pela Open Library. |
 | `src/js/comunidade/interacoes.js` | Avaliações, comentários, indicações, votos e carregamento da comunidade. |
 | `src/js/leitura/progresso.js` | Registros diários, edições, métricas e compartilhamento do progresso. |
 | `src/js/leitura/cartao.js` | Geração, download e compartilhamento de cartões de leitura. |

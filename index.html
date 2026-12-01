@@ -49,6 +49,7 @@
       <button type="button" data-navegar="inicio" aria-current="page">Início</button>
       <button type="button" data-navegar="metricas">Métricas</button>
       <button type="button" data-navegar="livros">Biblioteca</button>
+      <button type="button" data-navegar="escritores">Escritores</button>
       <button type="button" data-navegar="comunidade">Comunidade</button>
       <button type="button" data-navegar="estante" class="oculto" data-requer-login>Minha estante</button>
       <button type="button" data-navegar="perfil" class="oculto" data-requer-login>Meu perfil</button>
@@ -740,6 +741,35 @@
 
     <!-- MÓDULOS DE ENCONTROS E RESENHAS -->
     <section id="lista-encontros" class="modulos-container" data-pagina-app="livros"></section>
+
+    <section id="secao-escritores" class="card escritores-box oculto" data-pagina-app="escritores">
+      <div class="escritores-cabecalho">
+        <div>
+          <h2>✍️ Descobrir escritores</h2>
+          <p>Escolha uma literatura ou procure um autor para explorar suas obras.</p>
+        </div>
+      </div>
+
+      <form id="form-busca-escritores" class="linha-busca escritores-busca">
+        <label class="sr-only" for="busca-escritores">Pesquisar escritor ou autora</label>
+        <input type="search" id="busca-escritores" maxlength="100" placeholder="Buscar autor, autora ou pseudônimo..." autocomplete="off">
+        <button type="submit" class="btn-primario">Pesquisar</button>
+      </form>
+
+      <div id="filtros-literaturas-escritores" class="escritores-literaturas" aria-label="Literaturas"></div>
+      <div id="lista-escritores" class="escritores-grid" aria-live="polite">Selecione uma literatura ou faça uma busca.</div>
+
+      <article id="painel-escritor-selecionado" class="painel-escritor-selecionado oculto" aria-live="polite">
+        <div class="painel-escritor-cabecalho">
+          <div>
+            <button type="button" id="btn-voltar-escritores" class="btn-voltar-escritor">← Todos os escritores</button>
+            <h3 id="nome-escritor-selecionado"></h3>
+            <p id="resumo-escritor-selecionado" class="texto-suave"></p>
+          </div>
+        </div>
+        <div id="lista-obras-escritor" class="obras-escritor-grid"></div>
+      </article>
+    </section>
   </main>
 
   <footer class="aviso-visitas-site">
@@ -749,6 +779,7 @@
   <script src="src/js/core/config.js"></script>
   <script src="src/js/auth/auth.js"></script>
   <script src="src/js/livros/api.js"></script>
+  <script src="src/js/livros/escritores.js"></script>
   <script src="src/js/comunidade/interacoes.js"></script>
   <script src="src/js/leitura/progresso.js"></script>
   <script src="src/js/leitura/cartao.js"></script>

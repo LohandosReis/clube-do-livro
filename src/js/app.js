@@ -277,6 +277,11 @@ const PAGINAS_APP = {
     titulo: 'Livros e leituras',
     descricao: 'Pesquise leituras atuais, próximas, concluídas e resenhas individuais.'
   },
+  escritores: {
+    etiqueta: 'AUTORES',
+    titulo: 'Escritores e obras',
+    descricao: 'Explore escritores por literatura e descubra suas principais obras.'
+  },
   comunidade: {
     etiqueta: 'PARTICIPAÇÃO',
     titulo: 'Comunidade',
@@ -370,6 +375,8 @@ function aplicarPaginaApp(pagina, rolar = true) {
     document.getElementById('perfil-compartilhado').classList.remove('oculto');
   } else if (pagina === 'estante') {
     document.getElementById('pagina-estante-pessoal').classList.remove('oculto');
+  } else if (pagina === 'escritores') {
+    document.getElementById('secao-escritores').classList.remove('oculto');
   }
 
   const configuracao = PAGINAS_APP[pagina];
@@ -391,6 +398,9 @@ function aplicarPaginaApp(pagina, rolar = true) {
   if (pagina === 'estante' && estadoApp.usuario) carregarEstantePessoal();
   if (pagina === 'comunidade') carregarEstantePublica();
   if (pagina === 'livros') renderizarTela();
+  if (pagina === 'escritores' && typeof inicializarSessaoEscritores === 'function') {
+    inicializarSessaoEscritores();
+  }
   return true;
 }
 
