@@ -86,8 +86,11 @@ document.getElementById('form-resenha-individual').onsubmit = async (e) => {
 
 // Edição e Exclusão de Módulos
 window.prepararEdicao = (id) => {
-  const item = estadoApp.encontros.find(e => e.id === id);
-  if (!item || !estadoApp.usuario) return;
+  const item = estadoApp.encontros.find(e => String(e.id) === String(id));
+  if (!item) {
+    return alert('Não foi possível localizar este livro. Atualize a biblioteca e tente novamente.');
+  }
+  if (!estadoApp.usuario) return;
 
   const ehIndividual = (item.tipo_postagem || 'clube') === 'individual';
   const podeEditar = estadoApp.ehAdminMaster || (ehIndividual && item.autor_postagem_id === estadoApp.usuario.id);
@@ -603,7 +606,7 @@ function registrarEventos() {
         abrirNotificacao(id, acao.dataset.url);
         break;
       case 'editar-modulo':
-        prepararEdicao(Number(id));
+        prepararEdicao(id);
         break;
       case 'excluir-modulo':
         excluirModulo(Number(id));

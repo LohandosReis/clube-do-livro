@@ -471,6 +471,9 @@ async function carregarEstantesAdmin() {
     renderizarEstantesAdmin(data || []);
   } catch (error) {
     console.error('Erro ao carregar estantes para administração:', error);
-    container.innerHTML = '<p class="mensagem-conta erro">Não foi possível consultar as estantes. Verifique a conexão e se a migração de estantes pessoais do Supabase foi aplicada.</p>';
+    container.innerHTML = `
+      <p class="mensagem-conta erro">Não foi possível consultar as estantes. Verifique a conexão e se a migração de estantes pessoais do Supabase foi aplicada.</p>
+      <small>Detalhes: ${escaparHTML(error.message || 'Erro desconhecido')}</small>
+    `;
   }
 }
