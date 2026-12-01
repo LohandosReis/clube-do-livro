@@ -2075,3 +2075,23 @@ drop trigger if exists clube_indicacao_notificacao on public.indicacoes_livro;
 create trigger clube_indicacao_notificacao
   after insert on public.indicacoes_livro
   for each row execute function public.clube_notificar_indicacao();
+
+do $$
+begin
+  if exists (
+    select 1
+    from pg_publication
+    where pubname = 'supabase_realtime'
+  )
+  and not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'notificacoes_clube'
+  ) then
+    alter publication supabase_realtime
+      add table public.notificacoes_clube;
+  end if;
+end;
+$$;
