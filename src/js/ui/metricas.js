@@ -412,7 +412,7 @@ function renderizarAcompanhamentoLeitura() {
         <span>Total registrado</span>
       </div>
       ${progressoEdicao !== null ? `
-        <div class="metrica-leitura">
+        <div class="metrica-leitura metrica-leitura-destaque">
           <strong>${progressoEdicao}%</strong>
           <span>Progresso da sua edição</span>
         </div>

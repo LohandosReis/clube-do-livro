@@ -208,10 +208,16 @@
       <div id="perfil-mensagem" class="mensagem-conta oculto" role="status" aria-live="polite"></div>
 
       <form id="form-perfil-membro" class="form-perfil-membro">
-        <h3>Editar meu perfil</h3>
-        <p class="texto-suave">Seu e-mail, metas e registros pessoais de leitura não aparecem aqui e continuam privados.</p>
+        <div class="perfil-abas" role="tablist" aria-label="Seções do perfil">
+          <button type="button" class="btn-primario" data-perfil-tab="identidade" role="tab" aria-selected="true">Identidade</button>
+          <button type="button" class="btn-secundario" data-perfil-tab="leituras" role="tab" aria-selected="false">Leituras</button>
+          <button type="button" class="btn-secundario" data-perfil-tab="compartilhamento" role="tab" aria-selected="false">Compartilhamento</button>
+        </div>
 
-        <div class="perfil-campo-compartilhavel">
+        <div class="perfil-tab-painel" data-perfil-painel="identidade">
+          <h3>Identidade</h3>
+          <p class="texto-suave">Nome e foto usados nas suas participações no clube.</p>
+          <div class="perfil-campo-compartilhavel">
           <div>
             <label for="perfil-nome">Nome ou apelido</label>
             <input type="text" id="perfil-nome" maxlength="80" required>
@@ -234,8 +240,12 @@
           <label for="perfil-vis-foto">Quem pode ver</label>
           <select id="perfil-vis-foto" class="perfil-visibilidade"></select>
         </div>
+        </div>
 
-        <div class="perfil-campo-compartilhavel">
+        <div class="perfil-tab-painel oculto" data-perfil-painel="leituras">
+          <h3>Gostos de leitura</h3>
+          <p class="texto-suave">Informe somente os interesses que quiser compartilhar.</p>
+          <div class="perfil-campo-compartilhavel">
           <div>
             <label for="perfil-bio">Apresentação</label>
             <textarea id="perfil-bio" rows="3" maxlength="500" placeholder="Conte um pouco sobre você e sua relação com a leitura."></textarea>
@@ -279,8 +289,12 @@
           <label for="perfil-vis-autores">Quem pode ver</label>
           <select id="perfil-vis-autores" class="perfil-visibilidade"></select>
         </div>
+        </div>
 
-        <div class="perfil-campo-compartilhavel">
+        <div class="perfil-tab-painel oculto" data-perfil-painel="compartilhamento">
+          <h3>Compartilhamento</h3>
+          <p class="texto-suave">Você controla quais informações aparecem para os demais membros.</p>
+          <div class="perfil-campo-compartilhavel">
           <div>
             <label for="perfil-link">Link pessoal ou rede social (opcional)</label>
             <input type="url" id="perfil-link" maxlength="300" placeholder="https://...">
@@ -309,8 +323,9 @@
           <input type="checkbox" id="perfil-listar-diretorio">
           Permitir que meu perfil apareça na busca de membros
         </label>
-        <p class="texto-suave">A busca só pode ser usada por pessoas conectadas. Ela mostra apenas campos que você autorizou para membros ou para todos.</p>
+        <p class="perfil-aviso-discreto">A busca é usada apenas por membros conectados.</p>
         <button type="submit" id="btn-salvar-perfil" class="btn-primario">Salvar meu perfil</button>
+        </div>
       </form>
 
     </section>
@@ -628,7 +643,10 @@
           <button type="submit" id="btn-enviar-indicacao" class="btn-secundario">➕ Indicar Livro</button>
         </form>
 
-        <div id="lista-indicacoes" class="lista-indicacoes">Carregando indicações...</div>
+        <div id="lista-indicacoes" class="lista-indicacoes">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
       </div>
     </section>
 
@@ -646,9 +664,15 @@
         </div>
       </div>
       <div class="estante-estatisticas" id="estante-estatisticas" aria-live="polite"></div>
-      <p class="estante-privacidade">🔒 Sua estante e suas anotações são privadas por padrão. Marque a opção de publicação em cada livro para exibi-lo na Comunidade. Seu nome e foto vêm do perfil e respeitam as configurações de privacidade. Você também pode compartilhar um livro pelo celular ou copiar o link no computador.</p>
+      <p class="estante-privacidade">🔒 Sua estante é privada por padrão. Você decide o que publicar.</p>
 
-      <form id="form-estante-livro" class="form-estante-livro">
+      <div class="estante-abas" role="tablist" aria-label="Seções da estante">
+        <button type="button" class="btn-primario" data-estante-tab="adicionar" role="tab" aria-selected="true">Adicionar livro</button>
+        <button type="button" class="btn-secundario" data-estante-tab="colecao" role="tab" aria-selected="false">Minha coleção</button>
+      </div>
+
+      <div class="estante-tab-painel" data-estante-painel="adicionar">
+        <form id="form-estante-livro" class="form-estante-livro">
         <input type="hidden" id="estante-livro-id">
         <h3 id="estante-form-titulo">Adicionar livro</h3>
         <div class="busca-estante">
@@ -715,21 +739,24 @@
           <button type="submit" id="btn-salvar-estante" class="btn-primario">Adicionar à minha estante</button>
           <button type="button" id="btn-cancelar-estante" class="btn-secundario oculto">Cancelar edição</button>
         </div>
-      </form>
-
-      <div class="estante-lista-cabecalho">
-        <h3>Meus livros</h3>
-        <label for="estante-filtro-status">Filtrar:
-          <select id="estante-filtro-status">
-            <option value="todos">Todos</option>
-            <option value="lendo">Lendo</option>
-            <option value="quero_ler">Quero ler</option>
-            <option value="pausado">Pausados</option>
-            <option value="concluido">Concluídos</option>
-          </select>
-        </label>
+        </form>
       </div>
-      <div id="estante-minhas-obras" class="estante-livros-grid" aria-live="polite">Carregando sua estante...</div>
+
+      <div class="estante-tab-painel oculto" data-estante-painel="colecao">
+        <div class="estante-lista-cabecalho">
+          <h3>Meus livros</h3>
+          <label for="estante-filtro-status">Filtrar:
+            <select id="estante-filtro-status">
+              <option value="todos">Todos</option>
+              <option value="lendo">Lendo</option>
+              <option value="quero_ler">Quero ler</option>
+              <option value="pausado">Pausados</option>
+              <option value="concluido">Concluídos</option>
+            </select>
+          </label>
+        </div>
+        <div id="estante-minhas-obras" class="estante-livros-grid" aria-live="polite"><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
+      </div>
     </section>
 
     <!-- GUIA DE DISCUSSÃO EDITÁVEL (RETRÁTIL) -->
@@ -763,7 +790,9 @@
     </section>
 
     <!-- MÓDULOS DE ENCONTROS E RESENHAS -->
-    <section id="lista-encontros" class="modulos-container" data-pagina-app="livros"></section>
+    <section id="lista-encontros" class="modulos-container" data-pagina-app="livros">
+      <div class="skeleton-card skeleton-card-largo"></div>
+    </section>
 
     <section id="secao-escritores" class="card escritores-box oculto" data-pagina-app="escritores">
       <div class="escritores-cabecalho">

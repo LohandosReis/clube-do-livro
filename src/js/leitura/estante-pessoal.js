@@ -232,6 +232,14 @@ function selecionarLivroBuscaEstante(indice) {
 function prepararEdicaoLivroEstante(id) {
   const livro = livrosEstantePessoal.find(item => String(item.id) === String(id));
   if (!livro) return;
+  document.querySelectorAll('[data-estante-tab]').forEach(elemento => {
+    const ativo = elemento.dataset.estanteTab === 'adicionar';
+    elemento.className = ativo ? 'btn-primario' : 'btn-secundario';
+    elemento.setAttribute('aria-selected', String(ativo));
+  });
+  document.querySelectorAll('[data-estante-painel]').forEach(painel => {
+    painel.classList.toggle('oculto', painel.dataset.estantePainel !== 'adicionar');
+  });
 
   document.getElementById('estante-livro-id').value = livro.id;
   document.getElementById('estante-titulo').value = livro.titulo || '';

@@ -1073,6 +1073,32 @@ function registrarEventos() {
   document.getElementById('form-estante-livro').addEventListener('submit', salvarLivroEstante);
   document.getElementById('estante-filtro-status').addEventListener('change', renderizarMinhaEstante);
   document.getElementById('btn-cancelar-estante').addEventListener('click', resetarFormularioEstante);
+  document.querySelectorAll('[data-perfil-tab]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      const aba = botao.dataset.perfilTab;
+      document.querySelectorAll('[data-perfil-tab]').forEach(elemento => {
+        const ativo = elemento.dataset.perfilTab === aba;
+        elemento.className = ativo ? 'btn-primario' : 'btn-secundario';
+        elemento.setAttribute('aria-selected', String(ativo));
+      });
+      document.querySelectorAll('[data-perfil-painel]').forEach(painel => {
+        painel.classList.toggle('oculto', painel.dataset.perfilPainel !== aba);
+      });
+    });
+  });
+  document.querySelectorAll('[data-estante-tab]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      const aba = botao.dataset.estanteTab;
+      document.querySelectorAll('[data-estante-tab]').forEach(elemento => {
+        const ativo = elemento.dataset.estanteTab === aba;
+        elemento.className = ativo ? 'btn-primario' : 'btn-secundario';
+        elemento.setAttribute('aria-selected', String(ativo));
+      });
+      document.querySelectorAll('[data-estante-painel]').forEach(painel => {
+        painel.classList.toggle('oculto', painel.dataset.estantePainel !== aba);
+      });
+    });
+  });
 
   const campoMotivoIndicacao = document.getElementById('indicacao-motivo');
   const ajustarAlturaMotivoIndicacao = () => {

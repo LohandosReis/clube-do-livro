@@ -372,6 +372,14 @@ async function abrirPainelPerfil() {
     navegarParaPagina('conta');
     return mostrarMensagemConta('Entre na sua conta para acessar seu perfil.', 'informacao');
   }
+  document.querySelectorAll('[data-perfil-tab]').forEach(elemento => {
+    const ativo = elemento.dataset.perfilTab === 'identidade';
+    elemento.className = ativo ? 'btn-primario' : 'btn-secundario';
+    elemento.setAttribute('aria-selected', String(ativo));
+  });
+  document.querySelectorAll('[data-perfil-painel]').forEach(painel => {
+    painel.classList.toggle('oculto', painel.dataset.perfilPainel !== 'identidade');
+  });
   navegarParaPagina('perfil');
 }
 

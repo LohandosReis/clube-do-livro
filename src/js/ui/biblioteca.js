@@ -51,10 +51,13 @@ function renderizarBlocoComentarios(encontroId) {
         }).join('');
         const formularioResposta = estadoApp.usuario
           ? `
-            <div class="resposta-comentario-form">
-              <textarea id="resposta-comentario-input-${c.id}" rows="2" maxlength="1000" placeholder="Escreva uma resposta..."></textarea>
-              <button type="button" class="btn-secundario btn-mini" data-action="responder-comentario" data-id="${c.id}">Responder</button>
-            </div>
+            <details class="resposta-comentario-detalhes">
+              <summary>Responder</summary>
+              <div class="resposta-comentario-form">
+                <textarea id="resposta-comentario-input-${c.id}" rows="2" maxlength="1000" placeholder="Escreva uma resposta..."></textarea>
+                <button type="button" class="btn-secundario btn-mini" data-action="responder-comentario" data-id="${c.id}">Enviar resposta</button>
+              </div>
+            </details>
           `
           : '';
         return `
@@ -73,7 +76,9 @@ function renderizarBlocoComentarios(encontroId) {
                   ? `<button type="button" class="btn-secundario btn-mini ${curtiu ? 'curtida-ativa' : ''}" data-action="curtir-comentario" data-id="${c.id}" aria-pressed="${curtiu}">${curtiu ? 'Curtido' : 'Curtir'} (${curtidas.length})</button>`
                   : `<small>👍 ${curtidas.length} curtida${curtidas.length === 1 ? '' : 's'}</small>`}
               </div>
-              ${respostasHTML ? `<div class="respostas-comentario"><strong>Respostas (${respostas.length})</strong>${respostasHTML}</div>` : ''}
+              ${respostasHTML
+                ? `<details class="respostas-comentario"><summary>Respostas (${respostas.length})</summary><div class="respostas-comentario-lista">${respostasHTML}</div></details>`
+                : ''}
               ${formularioResposta}
             </div>
           </div>
@@ -295,7 +300,7 @@ function renderizarTela() {
       : '';
 
     lista.innerHTML += `
-      <article class="modulo-livro ${exibindoDetalhes ? 'modulo-livro--detalhe' : 'modulo-livro--resumo'}">
+      <article class="modulo-livro ${exibindoDetalhes ? 'modulo-livro--detalhe' : 'modulo-livro--resumo'} ${item.status === 'atual' ? 'modulo-livro--atual' : ''}">
         <div class="modulo-cabecalho">
           <div class="modulo-info-topo">
             <img src="${escaparHTML(item.capa || 'https://placehold.co/65x95?text=Capa')}" alt="Capa de ${escaparHTML(item.titulo)}">
