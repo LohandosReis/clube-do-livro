@@ -273,9 +273,14 @@ window.alternarVotoIndicacao = async (indicacaoId) => {
       .eq('usuario_id', estadoApp.usuario.id);
     if (error) return alert('Erro ao remover voto: ' + error.message);
   } else {
-    const { error } = await supabaseClient
-      .from('votos_indicacao')
-      .insert([{ indicacao_id: indicacaoId, usuario_id: estadoApp.usuario.id }]);
+    const votoAtual = estadoApp.votos.find(v => v.usuario_id === estadoApp.usuario.id);
+    if (votoAtual) {
+      const indicacaoAtual = estadoApp.indicacoes.find(ind => ind.id === votoAtual.indicacao_id);
+      if (!confirm(`Transferir seu voto de “${indicacaoAtual?.titulo || 'outra indicação'}” para esta indicação?`)) return;
+    }
+    const { error } = await supabaseClient.rpc('clube_votar_indicacao', {
+      p_indicacao_id: indicacaoId
+    });
     if (error) return alert('Erro ao votar: ' + error.message);
   }
 
@@ -334,6 +339,71 @@ window.editarIndicacao = async (indicacaoId) => {
     .eq('id', indicacaoId);
   if (error) return alert('Erro ao editar indicação: ' + error.message);
   await carregarComunidade();
+};
+
+window.promoverIndicacaoLeitura = async (indicacaoId) => {
+  if (!estadoApp.usuario || !estadoApp.ehAdminMaster) {
+    return alert('Apenas o Admin Master pode promover uma indicação.');
+  }
+
+  const indicacao = estadoApp.indicacoes.find(item => item.id === indicacaoId);
+  if (!indicacao) return alert('Esta indicação não foi encontrada.');
+
+  const dataPadrao = new Date();
+  dataPadrao.setDate(dataPadrao.getDate() + 7);
+  const dataISO = `${dataPadrao.getFullYear()}-${String(dataPadrao.getMonth() + 1).padStart(2, '0')}-${String(dataPadrao.getDate()).padStart(2, '0')}`;
+  const dataEncontro = prompt('Data do próximo encontro:', dataISO);
+  if (dataEncontro === null) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dataEncontro)) {
+    return alert('Informe a data no formato AAAA-MM-DD.');
+  }
+
+  const jaExiste = estadoApp.encontros.some(item =>
+    (item.tipo_postagem || 'clube') === 'clube' &&
+    item.titulo.toLowerCase().trim() === indicacao.titulo.toLowerCase().trim()
+  );
+  if (jaExiste) {
+    return alert('Este livro já existe na biblioteca ou nas leituras do clube.');
+  }
+  if (!confirm(`Promover “${indicacao.titulo}” para próxima leitura do clube e removê-lo das indicações?`)) return;
+
+  const { data, error } = await supabaseClient
+    .from('encontros')
+    .insert([{
+      titulo: indicacao.titulo,
+      autor: indicacao.autor,
+      capa: '',
+      genero: indicacao.genero || 'Outro',
+      status: 'proximo',
+      data_encontro: dataEncontro,
+      horario_local: '',
+      paginas_totais: 0,
+      meta_texto: '',
+      nota: null,
+      bio_autor: '',
+      discussao: indicacao.motivo || '',
+      fotos: [],
+      tipo_postagem: 'clube',
+      autor_postagem_id: null,
+      autor_postagem_nome: ''
+    }])
+    .select('id')
+    .single();
+  if (error) return alert('Erro ao criar a próxima leitura: ' + error.message);
+
+  const { error: erroExclusao } = await supabaseClient
+    .from('indicacoes_livro')
+    .delete()
+    .eq('id', indicacaoId);
+  if (erroExclusao) {
+    if (data?.id) {
+      await supabaseClient.from('encontros').delete().eq('id', data.id);
+    }
+    return alert('O livro foi criado, mas a indicação não pôde ser removida: ' + erroExclusao.message);
+  }
+
+  await carregarEncontros();
+  alert('Livro promovido como próxima leitura e removido das indicações.');
 };
 
 window.editarAvaliacao = async (encontroId, usuarioId) => {
@@ -483,6 +553,7 @@ function renderizarIndicacoes() {
         <div class="indicacao-acoes">
           ${botaoVoto}
           ${podeEditar ? `<button type="button" class="btn-secundario btn-mini" data-action="editar-indicacao" data-id="${ind.id}">Editar</button>` : ''}
+          ${podeEditar ? `<button type="button" class="btn-primario btn-mini" data-action="promover-indicacao" data-id="${ind.id}">Promover como próxima leitura</button>` : ''}
           ${podeApagar ? `<button type="button" class="btn-perigo btn-mini" data-action="apagar-indicacao" data-id="${ind.id}" aria-label="Apagar indicação de ${escaparHTML(ind.titulo)}" title="Apagar indicação">Excluir</button>` : ''}
         </div>
         ${gerenciamentoVotos}

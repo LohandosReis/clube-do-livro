@@ -191,6 +191,20 @@ create table if not exists public.votos_indicacao (
   primary key (indicacao_id, usuario_id)
 );
 
+delete from public.votos_indicacao as antigo
+using public.votos_indicacao as recente
+where antigo.usuario_id = recente.usuario_id
+  and (
+    antigo.criado_em < recente.criado_em
+    or (
+      antigo.criado_em = recente.criado_em
+      and antigo.ctid < recente.ctid
+    )
+  );
+
+create unique index if not exists votos_indicacao_usuario_unico
+  on public.votos_indicacao (usuario_id);
+
 create table if not exists public.progresso_leitura (
   usuario_id uuid not null references auth.users(id) on delete cascade,
   encontro_id bigint not null references public.encontros(id) on delete restrict,
@@ -997,6 +1011,40 @@ drop policy if exists "votos_proprio" on public.votos_indicacao;
 create policy "votos_proprio" on public.votos_indicacao
   for all using (usuario_id = auth.uid())
   with check (usuario_id = auth.uid());
+
+create or replace function public.clube_votar_indicacao(p_indicacao_id bigint)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_usuario uuid := auth.uid();
+begin
+  if v_usuario is null then
+    raise exception 'É necessário entrar para votar.'
+      using errcode = '42501';
+  end if;
+  if not exists (
+    select 1
+    from public.indicacoes_livro
+    where id = p_indicacao_id
+  ) then
+    raise exception 'Esta indicação não foi encontrada.';
+  end if;
+
+  delete from public.votos_indicacao
+  where usuario_id = v_usuario;
+
+  insert into public.votos_indicacao (indicacao_id, usuario_id)
+  values (p_indicacao_id, v_usuario);
+end;
+$$;
+
+revoke all on function public.clube_votar_indicacao(bigint)
+  from public, anon, authenticated;
+grant execute on function public.clube_votar_indicacao(bigint)
+  to authenticated;
 
 drop policy if exists "votos_admin_excluir" on public.votos_indicacao;
 create policy "votos_admin_excluir" on public.votos_indicacao

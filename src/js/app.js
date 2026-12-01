@@ -620,6 +620,9 @@ function registrarEventos() {
       case 'editar-indicacao':
         editarIndicacao(Number(id));
         break;
+      case 'promover-indicacao':
+        promoverIndicacaoLeitura(Number(id));
+        break;
       case 'remover-voto-admin':
         removerVotoAdmin(Number(id), acao.dataset.usuarioId);
         break;
