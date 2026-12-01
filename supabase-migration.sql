@@ -1843,7 +1843,7 @@ begin
   return query
   select
     perfil.id,
-    coalesce(conta.email, ''),
+    coalesce(conta.email, '')::text,
     perfil.nome,
     livro.id,
     livro.titulo,
