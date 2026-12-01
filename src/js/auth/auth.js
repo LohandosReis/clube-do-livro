@@ -92,6 +92,7 @@ function ativarModoRecuperacaoSenha() {
   estadoApp.perfilUsuario = null;
   estadoApp.detalhesPerfilUsuario = null;
   estadoApp.perfis = {};
+  limparEstantePessoal();
   estadoApp.ehAdminMaster = false;
   estadoApp.progressoLeitura = [];
   estadoApp.metasLeitura = null;
@@ -132,6 +133,7 @@ async function voltarAoLogin() {
     estadoApp.perfilUsuario = null;
     estadoApp.detalhesPerfilUsuario = null;
     estadoApp.perfis = {};
+    limparEstantePessoal();
     estadoApp.progressoLeitura = [];
     estadoApp.metasLeitura = null;
     estadoApp.progressoPublicado = null;
@@ -598,7 +600,7 @@ function atualizarInterfaceSessao() {
 
   painelAdmin.classList.toggle('oculto', !estadoApp.ehAdminMaster);
   const paginaRestritaSemAcesso = (
-    (!estadoApp.usuario && ['perfil', 'membros'].includes(paginaAtualApp)) ||
+    (!estadoApp.usuario && ['perfil', 'membros', 'estante'].includes(paginaAtualApp)) ||
     (paginaAtualApp === 'admin' && !estadoApp.ehAdminMaster)
   );
   if (paginaRestritaSemAcesso) {
@@ -861,6 +863,7 @@ async function sairDaConta() {
   estadoApp.perfilUsuario = null;
   estadoApp.detalhesPerfilUsuario = null;
   estadoApp.perfis = {};
+  limparEstantePessoal();
   estadoApp.progressoLeitura = [];
   estadoApp.metasLeitura = null;
   estadoApp.progressoPublicado = null;

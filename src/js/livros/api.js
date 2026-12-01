@@ -132,6 +132,25 @@ function pontuarRelevancia(livro, termo) {
   return pontos;
 }
 
+async function buscarLivrosCatalogo(termo) {
+  const consultas = await Promise.allSettled([
+    buscarNaOpenLibrary(termo),
+    buscarNoGutendex(termo),
+    buscarNaOpenAlex(termo)
+  ]);
+  let combinados = [];
+
+  consultas.forEach(resultado => {
+    if (resultado.status === 'fulfilled' && Array.isArray(resultado.value)) {
+      combinados = combinados.concat(resultado.value);
+    }
+  });
+
+  return combinados
+    .sort((a, b) => pontuarRelevancia(b, termo) - pontuarRelevancia(a, termo))
+    .slice(0, 14);
+}
+
 function preencherFormularioComLivro(livro, containerResultados) {
   document.getElementById('livro-titulo').value = livro.titulo;
   document.getElementById('livro-autor').value = livro.autor;
@@ -164,22 +183,7 @@ async function executarBuscaLivros() {
   container.innerHTML = '<small>Buscando livros...</small>';
 
   try {
-    const consultas = await Promise.allSettled([
-      buscarNaOpenLibrary(termo),
-      buscarNoGutendex(termo),
-      buscarNaOpenAlex(termo)
-    ]);
-
-    let combinados = [];
-    consultas.forEach(resultado => {
-      if (resultado.status === 'fulfilled' && Array.isArray(resultado.value)) {
-        combinados = combinados.concat(resultado.value);
-      }
-    });
-
-    combinados.sort((a, b) => pontuarRelevancia(b, termo) - pontuarRelevancia(a, termo));
-    combinados = combinados.slice(0, 14);
-
+    const combinados = await buscarLivrosCatalogo(termo);
     container.innerHTML = '';
 
     if (!combinados.length) {

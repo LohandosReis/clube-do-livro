@@ -46,16 +46,17 @@ A aplicação está dividida em duas experiências principais:
    - criação de indicações;
    - votação em indicações;
    - edição do próprio perfil e busca de membros que optaram por aparecer;
+   - estante privada para cadastrar livros individuais, acompanhar páginas e compartilhar cada livro opcionalmente;
    - exclusão de conteúdo próprio;
    - publicação de resenhas individuais, quando habilitado pelo administrador.
    - registro pessoal de páginas lidas por dia;
    - acompanhamento diário, semanal, mensal e histórico da leitura atual.
 
-O perfil **Admin Master** possui acesso ao painel administrativo, à manutenção dos livros e encontros, ao gerenciamento de permissões e à edição do guia.
+O perfil **Admin Master** possui acesso ao painel administrativo, à manutenção dos livros e encontros, ao gerenciamento de permissões e à edição do guia. Também pode consultar os livros e estatísticas das estantes pessoais; as anotações privadas não são exibidas.
 
 ### Navegação e identidade visual
 
-O conteúdo é organizado em áreas independentes: **Início**, **Métricas**, **Biblioteca**, **Comunidade**, **Meu perfil**, **Membros** e, para o Admin Master, **Administração**. A navegação altera a seção sem recarregar a aplicação, atualiza o endereço com `?secao=` e respeita os botões Voltar do site e do navegador. O perfil próprio e a busca de membros ficam em páginas separadas.
+O conteúdo é organizado em áreas independentes: **Início**, **Métricas**, **Biblioteca**, **Comunidade**, **Minha estante**, **Meu perfil**, **Membros** e, para o Admin Master, **Administração**. A navegação altera a seção sem recarregar a aplicação, atualiza o endereço com `?secao=` e respeita os botões Voltar do site e do navegador. O perfil próprio, a estante e a busca de membros ficam em páginas separadas.
 
 O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para navegação e ações principais, terracota como detalhe e tipografia serifada nos títulos. A paleta e os raios dos componentes ficam centralizados nas variáveis CSS de `src/css/style.css` para facilitar ajustes visuais sem alterar os fluxos ou os dados.
 
@@ -141,6 +142,11 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 
 ### Acompanhamento pessoal
 
+- A página **Minha estante** permite buscar livros em catálogos externos ou cadastrá-los manualmente, acompanhar status e páginas, avaliar, registrar datas e guardar anotações privadas.
+- A capa pode ser preenchida pela busca ou informada por URL. Nome e foto em publicações são reutilizados do perfil e seguem as preferências de privacidade existentes.
+- Livros e anotações ficam privados por padrão. O usuário pode publicar cada livro na Comunidade ou compartilhar os dados do livro pela função nativa do celular/copiando o texto no computador.
+- As publicações da estante não incluem anotações pessoais. O Admin Master consulta a lista de livros e estatísticas por membro por uma função SQL autorizada; anotações privadas ficam em tabela separada, inacessível a outros membros e ao administrador.
+- As estatísticas pessoais da estante resumem livros cadastrados, leituras em andamento, livros concluídos e páginas registradas.
 - Um usuário autenticado pode registrar quantas páginas leu em cada data.
 - Os registros são separados por usuário e pela leitura atual.
 - A edição, editora/formato e quantidade total de páginas do exemplar são cadastradas separadamente por membro e livro. Novos registros de leitura exigem essa configuração.
@@ -255,7 +261,8 @@ clube-do-livro/
         │   └── config.js
         ├── leitura/
         │   ├── progresso.js
-        │   └── cartao.js
+        │   ├── cartao.js
+        │   └── estante-pessoal.js
         ├── livros/
         │   └── api.js
         └── ui/
@@ -278,6 +285,7 @@ clube-do-livro/
 | `src/js/comunidade/interacoes.js` | Avaliações, comentários, indicações, votos e carregamento da comunidade. |
 | `src/js/leitura/progresso.js` | Registros diários, edições, métricas e compartilhamento do progresso. |
 | `src/js/leitura/cartao.js` | Geração, download e compartilhamento de cartões de leitura. |
+| `src/js/leitura/estante-pessoal.js` | Cadastro, acompanhamento e compartilhamento opcional dos livros individuais. |
 | `src/js/ui/perfis.js` | Renderização de perfis, diretório, gêneros e controles administrativos relacionados. |
 | `src/js/ui/metricas.js` | Renderização das métricas pessoais, metas e cartões do grupo. |
 | `src/js/ui/biblioteca.js` | Renderização da biblioteca, detalhes dos livros e comentários. |
@@ -346,7 +354,9 @@ O script:
 - cria políticas de leitura e escrita;
 - cria o bucket público `fotos-clube` para fotos de livros;
 - cria o bucket privado `fotos-perfis-clube` para fotos de perfil;
-- cria as políticas de upload, leitura autorizada e exclusão de imagens.
+- cria as políticas de upload, leitura autorizada e exclusão de imagens;
+- cria as tabelas e políticas de acesso para as estantes pessoais, mantendo anotações privadas separadas;
+- cria uma função protegida que permite ao Admin Master consultar estatísticas e livros das estantes por membro, sem expor anotações pessoais.
 
 O script foi escrito para preservar tabelas existentes e adicionar colunas quando necessário. Se já executou uma versão anterior, execute novamente o arquivo completo para aplicar as tabelas, políticas e permissões mais recentes.
 
@@ -622,6 +632,29 @@ Armazena as metas privadas de cada usuário. Há uma linha por conta:
 | `atualizado_em` | `timestamptz` | Última atualização da linha. |
 
 O histórico anual não exige uma tabela separada: é calculado a partir dos registros privados em `progresso_leitura`, agrupando por ano de `data_leitura` e exibindo livros do clube com status `lido`.
+
+### `estante_livros_pessoais`
+
+Armazena os livros individuais de cada membro, separados das leituras oficiais do clube:
+
+| Coluna | Tipo | Descrição |
+|---|---|---|
+| `id` | `bigint` | Identificador do livro na estante. |
+| `usuario_id` | `uuid` | Dono do registro. |
+| `titulo`, `autor` | `text` | Identificação da obra. |
+| `capa_url` | `text` | URL opcional de capa. |
+| `paginas_totais`, `paginas_lidas` | `integer` | Paginação e progresso atual. |
+| `status` | `text` | `lendo`, `quero_ler`, `pausado` ou `concluido`. |
+| `data_inicio`, `data_conclusao` | `date` | Datas opcionais de leitura. |
+| `nota` | `numeric` | Avaliação opcional de zero a cinco. |
+| `compartilhado` | `boolean` | Publicação no site, desativada por padrão. |
+| `criado_em`, `atualizado_em` | `timestamptz` | Datas do registro. |
+
+O membro pode consultar e alterar os próprios livros. Visitantes recebem somente os campos públicos dos registros com `compartilhado = true` pela função `clube_estante_livros_publicos()`, sem receber o UUID da conta. Nome e foto só aparecem se o perfil os liberar para o público. O Admin Master consulta livros e estatísticas pela função `clube_estantes_pessoais_admin()`, que não retorna anotações privadas.
+
+### `estante_anotacoes_privadas`
+
+Guarda as anotações do membro em tabela separada, relacionada ao dono e ao livro. A RLS permite acesso somente ao próprio membro. As anotações não são usadas nas publicações, não aparecem no diretório e não são retornadas pela função administrativa.
 
 ## Segurança e permissões
 

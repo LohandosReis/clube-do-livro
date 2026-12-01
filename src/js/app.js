@@ -184,21 +184,27 @@ function ativarAbaAdmin(abaAtiva) {
 
   const abaLivro = document.getElementById('aba-livro');
   const abaUsuarios = document.getElementById('aba-usuarios');
+  const abaEstante = document.getElementById('aba-estante');
   const abaGuia = document.getElementById('aba-guia');
   const abaVisitas = document.getElementById('aba-visitas');
 
   abaLivro.classList.toggle('oculto', abaAtiva !== 'livro');
   abaUsuarios.classList.toggle('oculto', abaAtiva !== 'usuarios');
+  abaEstante.classList.toggle('oculto', abaAtiva !== 'estante');
   abaGuia.classList.toggle('oculto', abaAtiva !== 'guia');
   abaVisitas.classList.toggle('oculto', abaAtiva !== 'visitas');
 
   document.getElementById('tab-btn-livro').className = abaAtiva === 'livro' ? 'btn-primario' : 'btn-secundario';
   document.getElementById('tab-btn-usuarios').className = abaAtiva === 'usuarios' ? 'btn-primario' : 'btn-secundario';
+  document.getElementById('tab-btn-estante').className = abaAtiva === 'estante' ? 'btn-primario' : 'btn-secundario';
   document.getElementById('tab-btn-guia').className = abaAtiva === 'guia' ? 'btn-primario' : 'btn-secundario';
   document.getElementById('tab-btn-visitas').className = abaAtiva === 'visitas' ? 'btn-primario' : 'btn-secundario';
 
   if (abaAtiva === 'usuarios') {
     carregarPerfis().then(renderizarUsuariosAdmin);
+  }
+  if (abaAtiva === 'estante') {
+    carregarEstantesAdmin();
   }
   if (abaAtiva === 'visitas') {
     carregarVisitasAdmin();
@@ -281,6 +287,11 @@ const PAGINAS_APP = {
     titulo: 'Meu perfil',
     descricao: 'Edite suas informações e escolha o que deseja compartilhar.'
   },
+  estante: {
+    etiqueta: 'MINHAS LEITURAS',
+    titulo: 'Minha estante',
+    descricao: 'Organize seus livros individuais, acompanhe seu progresso e escolha o que deseja compartilhar.'
+  },
   membros: {
     etiqueta: 'COMUNIDADE',
     titulo: 'Membros',
@@ -333,7 +344,7 @@ function aplicarPaginaApp(pagina, rolar = true) {
     navegarParaPagina('inicio');
     return false;
   }
-  const paginasProtegidas = ['perfil', 'membros'];
+  const paginasProtegidas = ['perfil', 'membros', 'estante'];
   if (paginasProtegidas.includes(pagina) && !estadoApp.usuario) {
     paginaAposFluxoConta = pagina;
     navegarParaPagina('conta');
@@ -357,6 +368,8 @@ function aplicarPaginaApp(pagina, rolar = true) {
     document.getElementById('secao-diretorio-perfis').classList.remove('oculto');
   } else if (pagina === 'perfil-publico') {
     document.getElementById('perfil-compartilhado').classList.remove('oculto');
+  } else if (pagina === 'estante') {
+    document.getElementById('pagina-estante-pessoal').classList.remove('oculto');
   }
 
   const configuracao = PAGINAS_APP[pagina];
@@ -375,6 +388,8 @@ function aplicarPaginaApp(pagina, rolar = true) {
   if (rolar) window.scrollTo({ top: 0, behavior: 'smooth' });
   if (pagina === 'perfil' && estadoApp.usuario) carregarMeuPerfil();
   if (pagina === 'membros' && estadoApp.usuario) buscarPerfis();
+  if (pagina === 'estante' && estadoApp.usuario) carregarEstantePessoal();
+  if (pagina === 'comunidade') carregarEstantePublica();
   if (pagina === 'livros') renderizarTela();
   return true;
 }
@@ -408,7 +423,7 @@ function voltarParaBiblioteca() {
 
 function navegarParaPagina(pagina) {
   if (!PAGINAS_APP[pagina]) return;
-  if (['perfil', 'membros'].includes(pagina) && !estadoApp.usuario) {
+  if (['perfil', 'membros', 'estante'].includes(pagina) && !estadoApp.usuario) {
     paginaAposFluxoConta = pagina;
     navegarParaPagina('conta');
     return;
@@ -622,6 +637,15 @@ function registrarEventos() {
         break;
       case 'editar-perfil-membro':
         editarPerfilMembro(id);
+        break;
+      case 'editar-livro-estante':
+        prepararEdicaoLivroEstante(id);
+        break;
+      case 'excluir-livro-estante':
+        excluirLivroEstante(id);
+        break;
+      case 'compartilhar-livro-estante':
+        compartilharLivroEstante(id);
         break;
       case 'excluir-progresso-leitura':
         excluirProgressoLeitura(acao.dataset.data);
@@ -858,6 +882,8 @@ function registrarEventos() {
   // Abas do Painel Admin
   document.getElementById('tab-btn-livro').onclick = () => ativarAbaAdmin('livro');
   document.getElementById('tab-btn-usuarios').onclick = () => ativarAbaAdmin('usuarios');
+  document.getElementById('tab-btn-estante').onclick = () => ativarAbaAdmin('estante');
+  document.getElementById('btn-atualizar-estantes-admin').onclick = carregarEstantesAdmin;
   document.getElementById('tab-btn-visitas').onclick = () => ativarAbaAdmin('visitas');
   document.getElementById('tab-btn-guia').onclick = () => ativarAbaAdmin('guia');
   document.getElementById('btn-atualizar-visitas').onclick = carregarVisitasAdmin;
@@ -998,6 +1024,21 @@ function registrarEventos() {
     });
   };
 
+  document.getElementById('btn-buscar-estante').addEventListener('click', buscarLivrosEstante);
+  document.getElementById('estante-busca').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      buscarLivrosEstante();
+    }
+  });
+  document.getElementById('estante-resultados-busca').addEventListener('click', event => {
+    const resultado = event.target.closest('[data-estante-indice]');
+    if (resultado) selecionarLivroBuscaEstante(Number(resultado.dataset.estanteIndice));
+  });
+  document.getElementById('form-estante-livro').addEventListener('submit', salvarLivroEstante);
+  document.getElementById('estante-filtro-status').addEventListener('change', renderizarMinhaEstante);
+  document.getElementById('btn-cancelar-estante').addEventListener('click', resetarFormularioEstante);
+
   const campoMotivoIndicacao = document.getElementById('indicacao-motivo');
   const ajustarAlturaMotivoIndicacao = () => {
     campoMotivoIndicacao.style.height = '3.1rem';
@@ -1028,6 +1069,8 @@ inicializarRastreamentoVisitas().catch(error => {
 carregarGuia();
 carregarEncontros().then(async () => {
   await verificarSessao();
+  const paginaSolicitada = obterPaginaSolicitada();
+  if (paginaSolicitada !== 'inicio') aplicarPaginaApp(paginaSolicitada, false);
   inicializarNavegacao();
   await carregarPerfilCompartilhadoSolicitado();
 });

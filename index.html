@@ -50,6 +50,7 @@
       <button type="button" data-navegar="metricas">Métricas</button>
       <button type="button" data-navegar="livros">Biblioteca</button>
       <button type="button" data-navegar="comunidade">Comunidade</button>
+      <button type="button" data-navegar="estante" class="oculto" data-requer-login>Minha estante</button>
       <button type="button" data-navegar="perfil" class="oculto" data-requer-login>Meu perfil</button>
       <button type="button" data-navegar="membros" class="oculto" data-requer-login>Membros</button>
       <button type="button" data-navegar="admin" class="oculto" data-requer-admin>Administração</button>
@@ -314,6 +315,7 @@
       <div class="abas-admin">
         <button type="button" id="tab-btn-livro" class="btn-primario">📖 Gerenciar Livros / Encontros</button>
         <button type="button" id="tab-btn-usuarios" class="btn-secundario">👥 Usuários e Permissões</button>
+        <button type="button" id="tab-btn-estante" class="btn-secundario">📚 Estantes pessoais</button>
         <button type="button" id="tab-btn-visitas" class="btn-secundario">📊 Acessos ao site</button>
         <button type="button" id="tab-btn-guia" class="btn-secundario">🧭 Editar Guia de Discussão</button>
       </div>
@@ -401,6 +403,17 @@
         <h2>👥 Usuários Cadastrados e Permissões</h2>
         <p><small>Habilite os membros que podem publicar resenhas e leituras individuais no site.</small></p>
         <div id="lista-usuarios-admin" class="lista-usuarios-admin">Carregando usuários...</div>
+      </div>
+
+      <div id="aba-estante" class="oculto" style="margin-top:1rem;">
+        <div class="estante-lista-cabecalho">
+          <div>
+            <h2>📚 Estantes pessoais dos membros</h2>
+            <p class="texto-suave">Apenas o Admin Master vê esta lista privada. Anotações pessoais dos membros não são exibidas.</p>
+          </div>
+          <button type="button" id="btn-atualizar-estantes-admin" class="btn-secundario">Atualizar lista</button>
+        </div>
+        <div id="admin-estante-conteudo" class="admin-estante-conteudo" aria-live="polite">Selecione esta aba para carregar as estantes.</div>
       </div>
 
       <!-- ABA 3: ACESSOS AO SITE -->
@@ -593,6 +606,107 @@
       </div>
     </section>
 
+    <section class="card estante-comunidade-box" data-pagina-app="comunidade">
+      <h2>📖 Leituras compartilhadas pelos membros</h2>
+      <p class="texto-suave">Livros que os membros escolheram publicar em suas estantes. Anotações pessoais não são compartilhadas.</p>
+      <div id="lista-estante-publica" class="estante-livros-grid" aria-live="polite">Carregando livros compartilhados...</div>
+    </section>
+
+    <section id="pagina-estante-pessoal" class="card estante-pessoal-box oculto" data-pagina-app="estante">
+      <div class="estante-cabecalho">
+        <div>
+          <h2>📚 Minha estante pessoal</h2>
+          <p>Organize suas leituras individuais, acompanhe seu progresso e compartilhe apenas os livros que escolher.</p>
+        </div>
+        <button type="button" class="btn-secundario" data-navegar="perfil">👤 Editar meu nome e foto</button>
+      </div>
+      <div class="estante-estatisticas" id="estante-estatisticas" aria-live="polite"></div>
+      <p class="estante-privacidade">🔒 Sua estante e suas anotações são privadas por padrão. Marque a opção de publicação em cada livro para exibi-lo na Comunidade. Seu nome e foto vêm do perfil e respeitam as configurações de privacidade. Você também pode compartilhar um livro pelo celular ou copiar o link no computador.</p>
+
+      <form id="form-estante-livro" class="form-estante-livro">
+        <input type="hidden" id="estante-livro-id">
+        <h3 id="estante-form-titulo">Adicionar livro</h3>
+        <div class="busca-estante">
+          <label for="estante-busca">Encontre o livro para preencher título, autor e capa</label>
+          <div class="linha-busca">
+            <input type="search" id="estante-busca" placeholder="Buscar por título ou autor">
+            <button type="button" id="btn-buscar-estante" class="btn-secundario">Buscar livro</button>
+          </div>
+          <div id="estante-resultados-busca" class="grid-resultados" aria-live="polite"></div>
+          <small>Não encontrou? Preencha os dados manualmente. A busca consulta catálogos externos.</small>
+        </div>
+        <div class="linha-dupla">
+          <div>
+            <label for="estante-titulo">Título</label>
+            <input type="text" id="estante-titulo" maxlength="200" required>
+          </div>
+          <div>
+            <label for="estante-autor">Autor(a)</label>
+            <input type="text" id="estante-autor" maxlength="160" required>
+          </div>
+        </div>
+        <div class="linha-dupla">
+          <div>
+            <label for="estante-capa">Capa (opcional)</label>
+            <input type="url" id="estante-capa" maxlength="2048" placeholder="https://...">
+          </div>
+          <div>
+            <label for="estante-status">Status</label>
+            <select id="estante-status" required>
+              <option value="lendo">📖 Estou lendo</option>
+              <option value="quero_ler">📅 Quero ler</option>
+              <option value="pausado">⏸️ Pausado</option>
+              <option value="concluido">✅ Concluído</option>
+            </select>
+          </div>
+        </div>
+        <div class="linha-dupla">
+          <div>
+            <label for="estante-paginas-totais">Total de páginas (opcional)</label>
+            <input type="number" id="estante-paginas-totais" min="0" max="100000" placeholder="Ex.: 320">
+          </div>
+          <div>
+            <label for="estante-paginas-lidas">Páginas lidas</label>
+            <input type="number" id="estante-paginas-lidas" min="0" max="100000" value="0">
+          </div>
+        </div>
+        <div class="linha-dupla">
+          <div>
+            <label for="estante-data-inicio">Data em que começou (opcional)</label>
+            <input type="date" id="estante-data-inicio">
+          </div>
+          <div>
+            <label for="estante-nota">Minha nota (opcional)</label>
+            <input type="number" id="estante-nota" min="0" max="5" step="0.5" placeholder="0 a 5">
+          </div>
+        </div>
+        <label for="estante-observacoes">Anotações pessoais (privadas)</label>
+        <textarea id="estante-observacoes" rows="3" maxlength="1000" placeholder="Impressões e lembretes só para você..."></textarea>
+        <label class="opcao-compartilhamento">
+          <input type="checkbox" id="estante-compartilhar-site">
+          Publicar este livro na Comunidade do site
+        </label>
+        <div class="acoes-estante-form">
+          <button type="submit" id="btn-salvar-estante" class="btn-primario">Adicionar à minha estante</button>
+          <button type="button" id="btn-cancelar-estante" class="btn-secundario oculto">Cancelar edição</button>
+        </div>
+      </form>
+
+      <div class="estante-lista-cabecalho">
+        <h3>Meus livros</h3>
+        <label for="estante-filtro-status">Filtrar:
+          <select id="estante-filtro-status">
+            <option value="todos">Todos</option>
+            <option value="lendo">Lendo</option>
+            <option value="quero_ler">Quero ler</option>
+            <option value="pausado">Pausados</option>
+            <option value="concluido">Concluídos</option>
+          </select>
+        </label>
+      </div>
+      <div id="estante-minhas-obras" class="estante-livros-grid" aria-live="polite">Carregando sua estante...</div>
+    </section>
+
     <!-- GUIA DE DISCUSSÃO EDITÁVEL (RETRÁTIL) -->
     <section class="card guia-box" data-pagina-app="comunidade">
       <details>
@@ -637,6 +751,7 @@
   <script src="src/js/comunidade/interacoes.js"></script>
   <script src="src/js/leitura/progresso.js"></script>
   <script src="src/js/leitura/cartao.js"></script>
+  <script src="src/js/leitura/estante-pessoal.js"></script>
   <script src="src/js/ui/perfis.js"></script>
   <script src="src/js/ui/metricas.js"></script>
   <script src="src/js/ui/biblioteca.js"></script>
