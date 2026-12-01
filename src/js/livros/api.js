@@ -151,6 +151,69 @@ async function buscarLivrosCatalogo(termo) {
     .slice(0, 14);
 }
 
+function preencherIndicacaoComLivro(livro) {
+  const campoTitulo = document.getElementById('indicacao-titulo');
+  const campoAutor = document.getElementById('indicacao-autor');
+  const campoGenero = document.getElementById('indicacao-genero');
+  if (!campoTitulo || !campoAutor) return;
+
+  campoTitulo.value = livro.titulo || '';
+  campoAutor.value = livro.autor || '';
+
+  if (campoGenero && Array.isArray(livro.categorias)) {
+    const generosSugeridos = mapearCategoriasApiParaGeneros(livro.categorias);
+    if (generosSugeridos.length) campoGenero.value = generosSugeridos[0];
+  }
+
+  if (!document.getElementById('indicacao-motivo').value.trim() && livro.descricao) {
+    document.getElementById('indicacao-motivo').value =
+      livro.descricao.replace(/\s+/g, ' ').trim();
+  }
+  document.getElementById('indicacao-resultados-busca').innerHTML =
+    `<small>✅ ${escaparHTML(livro.titulo)} selecionado. Confira os dados antes de indicar.</small>`;
+  campoTitulo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function buscarIndicacaoAutomatica() {
+  const campoBusca = document.getElementById('indicacao-busca');
+  const container = document.getElementById('indicacao-resultados-busca');
+  const botao = document.getElementById('btn-buscar-indicacao');
+  if (!campoBusca || !container || !botao) return;
+
+  const termo = campoBusca.value.trim();
+  if (!termo) {
+    container.innerHTML = '<small>Digite o título do livro ou o nome do escritor.</small>';
+    return;
+  }
+
+  botao.disabled = true;
+  container.innerHTML = '<small>Buscando livros...</small>';
+  try {
+    const livros = await buscarLivrosCatalogo(termo);
+    if (!livros.length) {
+      container.innerHTML = '<small>Nenhum livro encontrado. Tente o nome completo do autor ou outro título.</small>';
+      return;
+    }
+
+    container.dataset.indicacaoLivros = JSON.stringify(livros);
+    container.innerHTML = livros.map((livro, indice) => `
+      <button type="button" class="item-api" data-indicacao-indice="${indice}">
+        <img src="${escaparHTML(livro.capa)}" alt="" loading="lazy">
+        <span>
+          <strong>${escaparHTML(livro.titulo)}</strong><br>
+          <small>${escaparHTML(livro.autor)}${livro.paginas ? ` • ${escaparHTML(livro.paginas)} págs.` : ''}</small><br>
+          <small>Fonte: ${escaparHTML(livro.fonte)}</small>
+        </span>
+      </button>
+    `).join('');
+  } catch (error) {
+    console.error('Erro na busca automática de indicação:', error);
+    container.innerHTML = '<small>Não foi possível buscar agora. Tente novamente.</small>';
+  } finally {
+    botao.disabled = false;
+  }
+}
+
 function preencherFormularioComLivro(livro, containerResultados) {
   document.getElementById('livro-titulo').value = livro.titulo;
   document.getElementById('livro-autor').value = livro.autor;

@@ -634,6 +634,14 @@
       <div class="sub-box-comunidade" style="margin-top:1rem;">
         <h3 style="margin-top:0;">📌 Indicações dos membros</h3>
         <form id="form-indicacao" class="form-indicacao oculto">
+          <div class="busca-indicacao">
+            <label for="indicacao-busca">Encontrar livro automaticamente</label>
+            <div class="linha-busca">
+              <input type="search" id="indicacao-busca" placeholder="Digite o título do livro ou o nome do escritor...">
+              <button type="button" id="btn-buscar-indicacao" class="btn-secundario">Buscar</button>
+            </div>
+            <div id="indicacao-resultados-busca" class="grid-resultados indicacao-resultados-busca" aria-live="polite"></div>
+          </div>
           <div class="linha-dupla">
             <input type="text" id="indicacao-titulo" placeholder="Título sugerido" required>
             <input type="text" id="indicacao-autor" placeholder="Autor(a)" required>

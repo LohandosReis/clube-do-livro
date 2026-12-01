@@ -2751,6 +2751,39 @@ details.spoiler-box summary {
   overflow-wrap: anywhere;
 }
 
+.busca-indicacao {
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.indicacao-resultados-busca {
+  min-height: 0;
+}
+
+.indicacao-resultados-busca .item-api {
+  min-width: 210px;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  color: var(--texto);
+  box-shadow: none;
+}
+
+.indicacao-resultados-busca .item-api img {
+  width: 54px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.obra-escritor-conteudo > [data-indicar-obra] {
+  width: 100%;
+  margin-top: 0.7rem;
+}
+
 .perfil-membro-card {
   min-width: 0;
   padding: 0.9rem;

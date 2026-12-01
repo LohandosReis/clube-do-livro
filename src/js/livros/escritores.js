@@ -252,6 +252,9 @@ async function carregarObrasDoEscritor(autor) {
           <p class="obra-escritor-sinopse" data-obra-sinopse="${indice}">
             ${escaparHTML(obra.primeiraFrase || 'Abra para consultar uma breve sinopse desta obra.')}
           </p>
+          <button type="button" class="btn-primario btn-mini" data-indicar-obra="${indice}">
+            📌 Indicar como próximo livro
+          </button>
         </div>
       </article>
     `).join('');
@@ -262,6 +265,52 @@ async function carregarObrasDoEscritor(autor) {
   }
 
   painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function indicarObraDoEscritor(indice) {
+  if (!estadoApp.usuario) {
+    alert('Entre na sua conta para indicar este livro.');
+    navegarParaPagina('conta');
+    return;
+  }
+
+  const obrasContainer = document.getElementById('lista-obras-escritor');
+  let obras = [];
+  try {
+    obras = JSON.parse(obrasContainer.dataset.obras || '[]');
+  } catch {
+    obras = [];
+  }
+  const obra = obras[indice];
+  if (!obra) return;
+
+  const autorNome = escritorSelecionado?.nomeExibicao
+    || escritorSelecionado?.name
+    || '';
+
+  navegarParaPagina('comunidade');
+  requestAnimationFrame(() => {
+    document.getElementById('indicacao-titulo').value = obra.titulo || '';
+    document.getElementById('indicacao-autor').value = autorNome;
+
+    const campoGenero = document.getElementById('indicacao-genero');
+    if (campoGenero && obra.assuntos?.length) {
+      const generos = mapearCategoriasApiParaGeneros(obra.assuntos);
+      if (generos.length) campoGenero.value = generos[0];
+    }
+
+    const campoMotivo = document.getElementById('indicacao-motivo');
+    if (campoMotivo) {
+      const sinopse = obra.primeiraFrase || '';
+      campoMotivo.value = sinopse
+        ? `Por que vale a pena ler: ${sinopse}`
+        : '';
+    }
+    document.getElementById('indicacao-busca').value = obra.titulo || '';
+    document.getElementById('indicacao-resultados-busca').innerHTML =
+      `<small>✅ Dados preenchidos a partir da obra de ${escaparHTML(autorNome)}.</small>`;
+    document.getElementById('form-indicacao').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 async function abrirSinopseObra(indice) {
@@ -349,6 +398,11 @@ function inicializarSessaoEscritores() {
   });
 
   document.getElementById('lista-obras-escritor').addEventListener('click', event => {
+    const botaoIndicacao = event.target.closest('[data-indicar-obra]');
+    if (botaoIndicacao) {
+      indicarObraDoEscritor(Number(botaoIndicacao.dataset.indicarObra));
+      return;
+    }
     const botao = event.target.closest('[data-obra-indice]');
     if (botao) abrirSinopseObra(Number(botao.dataset.obraIndice));
   });

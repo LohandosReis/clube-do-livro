@@ -1059,6 +1059,35 @@ function registrarEventos() {
     });
   };
 
+  document.getElementById('btn-buscar-indicacao').addEventListener('click', buscarIndicacaoAutomatica);
+  let temporizadorBuscaIndicacao = null;
+  document.getElementById('indicacao-busca').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      buscarIndicacaoAutomatica();
+    }
+  });
+  document.getElementById('indicacao-busca').addEventListener('input', () => {
+    clearTimeout(temporizadorBuscaIndicacao);
+    temporizadorBuscaIndicacao = setTimeout(() => {
+      if (document.getElementById('indicacao-busca').value.trim().length >= 3) {
+        buscarIndicacaoAutomatica();
+      }
+    }, 500);
+  });
+  document.getElementById('indicacao-resultados-busca').addEventListener('click', event => {
+    const resultado = event.target.closest('[data-indicacao-indice]');
+    if (!resultado) return;
+    let livros = [];
+    try {
+      livros = JSON.parse(document.getElementById('indicacao-resultados-busca').dataset.indicacaoLivros || '[]');
+    } catch {
+      livros = [];
+    }
+    const livro = livros[Number(resultado.dataset.indicacaoIndice)];
+    if (livro) preencherIndicacaoComLivro(livro);
+  });
+
   document.getElementById('btn-buscar-estante').addEventListener('click', buscarLivrosEstante);
   document.getElementById('estante-busca').addEventListener('keydown', event => {
     if (event.key === 'Enter') {

@@ -81,6 +81,8 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 ### Catálogo e histórico
 
 - A página pública **Escritores** separa autores por literaturas, permite pesquisa por nome e abre o perfil do autor com obras ordenadas por relevância aproximada.
+- Cada obra da página **Escritores** oferece a ação **Indicar como próximo livro**, que abre a Comunidade com título e autor pré-preenchidos.
+- A área de indicações possui busca automática por título ou escritor e apresenta resultados selecionáveis com dados preenchidos no formulário.
 - Cada obra mostra capa, ano, assuntos e avaliação; ao clicar no título ou capa, uma sinopse curta é consultada na Open Library quando disponível.
 - Os resultados usam grade responsiva e não exigem conta ou migração adicional no Supabase.
 - Postagens separadas em:
