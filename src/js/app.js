@@ -1129,6 +1129,94 @@ function registrarEventos() {
     });
   });
 
+  function ativarAbaPorNome(tipo, nome) {
+    const botoes = document.querySelectorAll(`[data-${tipo}-tab]`);
+    const painelAtributo = `data-${tipo}-painel`;
+    botoes.forEach(botao => {
+      const ativo = botao.dataset[`${tipo}Tab`] === nome;
+      botao.className = ativo ? 'btn-primario' : 'btn-secundario';
+      botao.setAttribute('aria-selected', String(ativo));
+    });
+    document.querySelectorAll(`[${painelAtributo}]`).forEach(painel => {
+      painel.classList.toggle('oculto', painel.dataset[`${tipo}Painel`] !== nome);
+    });
+  }
+
+  function configurarSwipeAbasInternas(tipo, nomes) {
+    nomes.forEach(nome => {
+      const painel = document.querySelector(`[data-${tipo}-painel="${nome}"]`);
+      if (!painel) return;
+
+      let inicioX = 0;
+      let inicioY = 0;
+      painel.addEventListener('touchstart', event => {
+        if (event.changedTouches.length !== 1) return;
+        if (event.target.closest('input, textarea, select, button, a')) return;
+        inicioX = event.changedTouches[0].clientX;
+        inicioY = event.changedTouches[0].clientY;
+      }, { passive: true });
+      painel.addEventListener('touchend', event => {
+        if (event.changedTouches.length !== 1) return;
+        if (event.target.closest('input, textarea, select, button, a')) return;
+        const fimX = event.changedTouches[0].clientX;
+        const fimY = event.changedTouches[0].clientY;
+        const deslocamentoX = fimX - inicioX;
+        const deslocamentoY = fimY - inicioY;
+        if (Math.abs(deslocamentoX) < 55 || Math.abs(deslocamentoX) < Math.abs(deslocamentoY) * 1.25) return;
+
+        const indiceAtual = nomes.indexOf(nome);
+        const indiceDestino = deslocamentoX < 0
+          ? Math.min(nomes.length - 1, indiceAtual + 1)
+          : Math.max(0, indiceAtual - 1);
+        if (indiceDestino !== indiceAtual) {
+          ativarAbaPorNome(tipo, nomes[indiceDestino]);
+        }
+      }, { passive: true });
+    });
+  }
+
+  configurarSwipeAbasInternas('perfil', ['identidade', 'leituras', 'compartilhamento']);
+  configurarSwipeAbasInternas('estante', ['adicionar', 'colecao']);
+
+  function configurarSwipePaginasMobile() {
+    const main = document.querySelector('main');
+    if (!main) return;
+    let inicioX = 0;
+    let inicioY = 0;
+
+    main.addEventListener('touchstart', event => {
+      if (window.innerWidth > 600 || event.changedTouches.length !== 1) return;
+      inicioX = event.changedTouches[0].clientX;
+      inicioY = event.changedTouches[0].clientY;
+    }, { passive: true });
+
+    main.addEventListener('touchend', event => {
+      if (window.innerWidth > 600 || event.changedTouches.length !== 1) return;
+      if (event.target.closest(
+        'input, textarea, select, button, a, [data-perfil-painel], [data-estante-painel]'
+      )) return;
+
+      const fimX = event.changedTouches[0].clientX;
+      const fimY = event.changedTouches[0].clientY;
+      const deslocamentoX = fimX - inicioX;
+      const deslocamentoY = fimY - inicioY;
+      if (Math.abs(deslocamentoX) < 75 || Math.abs(deslocamentoX) < Math.abs(deslocamentoY) * 1.35) return;
+
+      const paginas = ['inicio', 'metricas', 'livros', 'escritores', 'comunidade'];
+      if (estadoApp.usuario) paginas.push('estante', 'membros');
+      if (estadoApp.ehAdminMaster) paginas.push('admin');
+      const indiceAtual = paginas.indexOf(paginaAtualApp);
+      if (indiceAtual < 0) return;
+
+      const indiceDestino = deslocamentoX < 0
+        ? Math.min(paginas.length - 1, indiceAtual + 1)
+        : Math.max(0, indiceAtual - 1);
+      if (indiceDestino !== indiceAtual) navegarParaPagina(paginas[indiceDestino]);
+    }, { passive: true });
+  }
+
+  configurarSwipePaginasMobile();
+
   const campoMotivoIndicacao = document.getElementById('indicacao-motivo');
   const ajustarAlturaMotivoIndicacao = () => {
     campoMotivoIndicacao.style.height = '3.1rem';

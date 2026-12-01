@@ -2876,6 +2876,8 @@ details.spoiler-box summary {
 .perfil-tab-painel,
 .estante-tab-painel {
   animation: aparecerSuave 0.28s var(--transicao);
+  touch-action: pan-y;
+  overscroll-behavior-inline: contain;
 }
 
 .perfil-tab-painel h3 {
