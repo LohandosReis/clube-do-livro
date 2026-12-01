@@ -5,6 +5,7 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
 const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
 const vapidSubject = Deno.env.get("VAPID_SUBJECT") ?? "mailto:lohanpereiradosreis@gmail.com";
+const webhookSecret = Deno.env.get("NOTIFICATION_WEBHOOK_SECRET") ?? "";
 
 if (vapidPublicKey && vapidPrivateKey) {
   webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
@@ -27,6 +28,9 @@ async function buscarInscricoes(destinatarioId: string) {
 Deno.serve(async requisicao => {
   if (requisicao.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
+  }
+  if (webhookSecret && requisicao.headers.get("x-webhook-secret") !== webhookSecret) {
+    return new Response("Unauthorized", { status: 401 });
   }
   if (!vapidPublicKey || !vapidPrivateKey) {
     return new Response("VAPID keys not configured", { status: 503 });

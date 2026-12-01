@@ -380,10 +380,11 @@ O script foi escrito para preservar tabelas existentes e adicionar colunas quand
 
 1. Gere um par de chaves VAPID em um ambiente Node.js com `npx web-push generate-vapid-keys`.
 2. Configure `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e opcionalmente `VAPID_SUBJECT` nos secrets da Edge Function `notificacoes-push`.
-3. Coloque a mesma chave pública em `data-vapid-public-key` no elemento `<html>` de `index.html`.
-4. Implante a função em `supabase/functions/notificacoes-push/index.ts` com o Supabase CLI.
-5. Crie um Database Webhook no Supabase para a tabela `notificacoes_clube`, evento `INSERT`, apontando para `https://SEU-PROJETO.supabase.co/functions/v1/notificacoes-push`.
-6. Use o mesmo domínio HTTPS do site como `VAPID_SUBJECT` ou configure um e-mail de contato válido.
+3. Configure também `NOTIFICATION_WEBHOOK_SECRET` com uma senha aleatória longa; use exatamente o mesmo valor no cabeçalho do Database Webhook.
+4. Coloque a mesma chave pública em `data-vapid-public-key` no elemento `<html>` de `index.html`.
+5. Implante a função em `supabase/functions/notificacoes-push/index.ts` com o Supabase CLI.
+6. Crie um Database Webhook no Supabase para a tabela `notificacoes_clube`, evento `INSERT`, apontando para `https://SEU-PROJETO.supabase.co/functions/v1/notificacoes-push` e envie o cabeçalho `x-webhook-secret`.
+7. Use o mesmo domínio HTTPS do site como `VAPID_SUBJECT` ou configure um e-mail de contato válido.
 
 ### 2. Configurar autenticação
 
