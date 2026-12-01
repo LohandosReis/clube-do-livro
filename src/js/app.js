@@ -322,6 +322,7 @@ const PAGINAS_APP = {
 let paginaAtualApp = 'inicio';
 let historicoNavegacaoApp = [];
 let paginaAposFluxoConta = '';
+let direcaoTrocaPagina = '';
 
 function obterPaginaSolicitada() {
   if (estadoApp.recuperacaoSenhaAtiva) return 'conta';
@@ -388,8 +389,18 @@ function aplicarPaginaApp(pagina, rolar = true) {
   document.querySelectorAll('[data-navegar]').forEach(botao => {
     const paginaBotao = botao.dataset.navegar;
     const paginaAtiva = pagina === 'perfil-publico' ? 'membros' : pagina;
-    if (paginaBotao === paginaAtiva) botao.setAttribute('aria-current', 'page');
-    else botao.removeAttribute('aria-current');
+    if (paginaBotao === paginaAtiva) {
+      botao.setAttribute('aria-current', 'page');
+      if (window.innerWidth <= 600) {
+        botao.scrollIntoView({
+          behavior: 'smooth',
+          inline: 'center',
+          block: 'nearest'
+        });
+      }
+    } else {
+      botao.removeAttribute('aria-current');
+    }
   });
 
   if (rolar) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -398,6 +409,20 @@ function aplicarPaginaApp(pagina, rolar = true) {
   if (pagina === 'estante' && estadoApp.usuario) carregarEstantePessoal();
   if (pagina === 'comunidade') carregarEstantePublica();
   if (pagina === 'livros') renderizarTela();
+  if (direcaoTrocaPagina) {
+    const main = document.querySelector('main');
+    main.classList.remove('troca-pagina-entrada-esquerda', 'troca-pagina-entrada-direita');
+    void main.offsetWidth;
+    main.classList.add(
+      direcaoTrocaPagina === 'esquerda'
+        ? 'troca-pagina-entrada-esquerda'
+        : 'troca-pagina-entrada-direita'
+    );
+    window.setTimeout(() => {
+      main.classList.remove('troca-pagina-entrada-esquerda', 'troca-pagina-entrada-direita');
+    }, 360);
+    direcaoTrocaPagina = '';
+  }
   if (pagina === 'escritores' && typeof inicializarSessaoEscritores === 'function') {
     inicializarSessaoEscritores();
   }
@@ -1129,17 +1154,45 @@ function registrarEventos() {
     });
   });
 
-  function ativarAbaPorNome(tipo, nome) {
+  function ativarAbaPorNome(tipo, nome, direcao = '') {
     const botoes = document.querySelectorAll(`[data-${tipo}-tab]`);
     const painelAtributo = `data-${tipo}-painel`;
+    const painelAtual = document.querySelector(`[${painelAtributo}]:not(.oculto)`);
+    const painelDestino = document.querySelector(`[${painelAtributo}="${nome}"]`);
+    if (painelDestino === painelAtual) return;
+
     botoes.forEach(botao => {
       const ativo = botao.dataset[`${tipo}Tab`] === nome;
       botao.className = ativo ? 'btn-primario' : 'btn-secundario';
       botao.setAttribute('aria-selected', String(ativo));
+      if (ativo && window.innerWidth <= 600) {
+        botao.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     });
-    document.querySelectorAll(`[${painelAtributo}]`).forEach(painel => {
-      painel.classList.toggle('oculto', painel.dataset[`${tipo}Painel`] !== nome);
-    });
+
+    if (painelAtual && direcao) {
+      painelAtual.classList.remove('aba-swipe-entrada-esquerda', 'aba-swipe-entrada-direita');
+      painelAtual.classList.add(
+        direcao === 'esquerda' ? 'aba-swipe-saida-esquerda' : 'aba-swipe-saida-direita'
+      );
+    }
+
+    window.setTimeout(() => {
+      document.querySelectorAll(`[${painelAtributo}]`).forEach(painel => {
+        painel.classList.toggle('oculto', painel.dataset[`${tipo}Painel`] !== nome);
+        painel.classList.remove('aba-swipe-saida-esquerda', 'aba-swipe-saida-direita');
+      });
+      if (painelDestino && direcao) {
+        painelDestino.classList.remove('aba-swipe-entrada-esquerda', 'aba-swipe-entrada-direita');
+        void painelDestino.offsetWidth;
+        painelDestino.classList.add(
+          direcao === 'esquerda' ? 'aba-swipe-entrada-esquerda' : 'aba-swipe-entrada-direita'
+        );
+        window.setTimeout(() => {
+          painelDestino.classList.remove('aba-swipe-entrada-esquerda', 'aba-swipe-entrada-direita');
+        }, 300);
+      }
+    }, direcao ? 180 : 0);
   }
 
   function configurarSwipeAbasInternas(tipo, nomes) {
@@ -1169,7 +1222,11 @@ function registrarEventos() {
           ? Math.min(nomes.length - 1, indiceAtual + 1)
           : Math.max(0, indiceAtual - 1);
         if (indiceDestino !== indiceAtual) {
-          ativarAbaPorNome(tipo, nomes[indiceDestino]);
+          ativarAbaPorNome(
+            tipo,
+            nomes[indiceDestino],
+            deslocamentoX < 0 ? 'esquerda' : 'direita'
+          );
         }
       }, { passive: true });
     });
@@ -1211,7 +1268,10 @@ function registrarEventos() {
       const indiceDestino = deslocamentoX < 0
         ? Math.min(paginas.length - 1, indiceAtual + 1)
         : Math.max(0, indiceAtual - 1);
-      if (indiceDestino !== indiceAtual) navegarParaPagina(paginas[indiceDestino]);
+      if (indiceDestino !== indiceAtual) {
+        direcaoTrocaPagina = deslocamentoX < 0 ? 'esquerda' : 'direita';
+        navegarParaPagina(paginas[indiceDestino]);
+      }
     }, { passive: true });
   }
 

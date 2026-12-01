@@ -338,6 +338,88 @@ main {
   }
 }
 
+@keyframes trocaPaginaEntradaEsquerda {
+  from {
+    opacity: 0.25;
+    transform: translateX(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes trocaPaginaEntradaDireita {
+  from {
+    opacity: 0.25;
+    transform: translateX(-34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes abaSaidaEsquerda {
+  to {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+
+@keyframes abaSaidaDireita {
+  to {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+}
+
+@keyframes abaEntradaEsquerda {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes abaEntradaDireita {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.troca-pagina-entrada-esquerda {
+  animation: trocaPaginaEntradaEsquerda 0.34s var(--transicao);
+}
+
+.troca-pagina-entrada-direita {
+  animation: trocaPaginaEntradaDireita 0.34s var(--transicao);
+}
+
+.aba-swipe-saida-esquerda {
+  animation: abaSaidaEsquerda 0.18s var(--transicao) forwards;
+}
+
+.aba-swipe-saida-direita {
+  animation: abaSaidaDireita 0.18s var(--transicao) forwards;
+}
+
+.aba-swipe-entrada-esquerda {
+  animation: abaEntradaEsquerda 0.28s var(--transicao);
+}
+
+.aba-swipe-entrada-direita {
+  animation: abaEntradaDireita 0.28s var(--transicao);
+}
+
 /* Placar de Performance com Hover Dinâmico */
 .placar-grid {
   display: grid;
