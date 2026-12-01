@@ -1833,6 +1833,7 @@ revoke all on table public.notificacoes_clube from public, anon, authenticated;
 grant select, update on table public.notificacoes_clube to authenticated;
 revoke all on table public.push_inscricoes_clube from public, anon, authenticated;
 grant select, insert, update, delete on table public.push_inscricoes_clube to authenticated;
+grant select on table public.push_inscricoes_clube to service_role;
 revoke all on table public.preferencias_notificacoes_clube from public, anon, authenticated;
 grant select, insert, update, delete on table public.preferencias_notificacoes_clube to authenticated;
 
@@ -2095,3 +2096,55 @@ begin
   end if;
 end;
 $$;
+
+create extension if not exists pg_net with schema extensions;
+
+create or replace function public.clube_disparar_push_notificacao()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_edge_url text;
+  v_webhook_secret text;
+begin
+  select decrypted_secret
+  into v_edge_url
+  from vault.decrypted_secrets
+  where name = 'notification_edge_url'
+  limit 1;
+
+  select decrypted_secret
+  into v_webhook_secret
+  from vault.decrypted_secrets
+  where name = 'notification_webhook_secret'
+  limit 1;
+
+  if coalesce(v_edge_url, '') <> '' then
+    perform net.http_post(
+      url := v_edge_url,
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'x-webhook-secret', coalesce(v_webhook_secret, '')
+      ),
+      body := jsonb_build_object(
+        'type', tg_op,
+        'table', tg_table_name,
+        'schema', tg_table_schema,
+        'record', to_jsonb(new),
+        'old_record', null
+      )
+    );
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.clube_disparar_push_notificacao()
+  from public, anon, authenticated;
+
+drop trigger if exists clube_push_notificacao_insert on public.notificacoes_clube;
+create trigger clube_push_notificacao_insert
+  after insert on public.notificacoes_clube
+  for each row execute function public.clube_disparar_push_notificacao();
