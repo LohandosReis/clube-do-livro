@@ -56,7 +56,7 @@ O perfil **Admin Master** possui acesso ao painel administrativo, à manutençã
 
 ### Navegação e identidade visual
 
-O conteúdo é organizado em áreas independentes: **Início**, **Métricas**, **Biblioteca**, **Comunidade**, **Minha estante**, **Meu perfil**, **Membros** e, para o Admin Master, **Administração**. A navegação altera a seção sem recarregar a aplicação, atualiza o endereço com `?secao=` e respeita os botões Voltar do site e do navegador. O perfil próprio, a estante e a busca de membros ficam em páginas separadas.
+O conteúdo é organizado em áreas independentes: **Início**, **Métricas**, **Biblioteca**, **Escritores**, **Comunidade**, **Minha estante**, **Membros** e, para o Admin Master, **Administração**. A navegação altera a seção sem recarregar a aplicação, atualiza o endereço com `?secao=` e respeita os botões Voltar do site e do navegador. O perfil próprio não aparece como aba: o usuário o abre exclusivamente pelo próprio nome/foto no cabeçalho; a estante e a busca de membros ficam em páginas separadas.
 
 O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para navegação e ações principais, terracota como detalhe e tipografia serifada nos títulos. A paleta e os raios dos componentes ficam centralizados nas variáveis CSS de `src/css/style.css` para facilitar ajustes visuais sem alterar os fluxos ou os dados.
 
@@ -822,7 +822,7 @@ O administrador pode habilitar ou revogar essa permissão na aba **Usuários e P
 
 ### Editar perfil e encontrar membros
 
-1. Entrar na conta e abrir **Meu perfil** para editar as próprias informações.
+1. Entrar na conta e clicar no próprio nome/foto no cabeçalho para abrir **Meu perfil** e editar as próprias informações.
 2. Preencher apenas as informações que deseja compartilhar.
 3. Escolher separadamente quem pode ver cada campo.
 4. Salvar. Para restringir uma foto pública antiga, reenviá-la usando o formulário antes de mudar a visibilidade.
