@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clube-do-livro-shell-v10';
+const CACHE_NAME = 'clube-do-livro-shell-v11';
 const SHELL_FILES = [
   './index.html',
   './manifest.webmanifest',

@@ -551,16 +551,10 @@ window.removerVotoAdmin = async (indicacaoId, usuarioId) => {
 function renderizarIndicacoes() {
   const container = document.getElementById('lista-indicacoes');
   if (!container) return;
-  const secao = document.getElementById('espaco-usuarios');
-  if (secao) {
-    secao.classList.toggle('oculto', !estadoApp.usuario && !estadoApp.indicacoes.length);
-  }
   document.getElementById('form-indicacao')?.classList.toggle('oculto', !estadoApp.usuario);
 
   if (!estadoApp.indicacoes.length) {
-    container.innerHTML = estadoApp.usuario
-      ? '<small>Ainda não há indicações publicadas.</small>'
-      : '';
+    container.innerHTML = '<small>Ainda não há indicações publicadas.</small>';
     return;
   }
 

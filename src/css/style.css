@@ -2941,7 +2941,8 @@ details.spoiler-box summary {
 }
 
 .perfil-abas,
-.estante-abas {
+.estante-abas,
+.comunidade-abas {
   display: flex;
   gap: 0.45rem;
   overflow-x: auto;
@@ -2954,7 +2955,8 @@ details.spoiler-box summary {
 }
 
 .perfil-abas button,
-.estante-abas button {
+.estante-abas button,
+.comunidade-abas button {
   flex: 1 0 auto;
   min-width: max-content;
   margin: 0;
@@ -2963,7 +2965,8 @@ details.spoiler-box summary {
 }
 
 .perfil-tab-painel,
-.estante-tab-painel {
+.estante-tab-painel,
+.comunidade-tab-painel {
   animation: aparecerSuave 0.28s var(--transicao);
   touch-action: pan-y;
   overscroll-behavior-inline: contain;
@@ -3448,14 +3451,16 @@ details.spoiler-box summary {
   }
 
   .perfil-abas,
-  .estante-abas {
+  .estante-abas,
+  .comunidade-abas {
     position: sticky;
     z-index: 8;
     top: 0.35rem;
   }
 
   .perfil-abas button,
-  .estante-abas button {
+  .estante-abas button,
+  .comunidade-abas button {
     min-height: 42px;
     padding-left: 0.65rem;
     padding-right: 0.65rem;

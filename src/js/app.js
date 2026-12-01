@@ -1185,6 +1185,11 @@ function registrarEventos() {
       });
     });
   });
+  document.querySelectorAll('[data-comunidade-tab]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      ativarAbaPorNome('comunidade', botao.dataset.comunidadeTab);
+    });
+  });
 
   function ativarAbaPorNome(tipo, nome, direcao = '') {
     const botoes = document.querySelectorAll(`[data-${tipo}-tab]`);
@@ -1266,6 +1271,7 @@ function registrarEventos() {
 
   configurarSwipeAbasInternas('perfil', ['identidade', 'leituras', 'compartilhamento']);
   configurarSwipeAbasInternas('estante', ['adicionar', 'colecao']);
+  configurarSwipeAbasInternas('comunidade', ['indicacoes', 'leituras']);
 
   function configurarSwipePaginasMobile() {
     const main = document.querySelector('main');
