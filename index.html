@@ -56,14 +56,23 @@
       <button type="button" id="btn-sair" class="btn-perigo oculto">Sair</button>
     </div>
     <nav id="navegacao-principal" class="navegacao-principal" aria-label="Navegação principal">
-      <button type="button" data-navegar="inicio" aria-current="page">Início</button>
-      <button type="button" data-navegar="metricas">Métricas</button>
-      <button type="button" data-navegar="livros">Biblioteca</button>
-      <button type="button" data-navegar="escritores">Escritores</button>
-      <button type="button" data-navegar="comunidade">Comunidade</button>
-      <button type="button" data-navegar="estante" class="oculto" data-requer-login>Minha estante</button>
-      <button type="button" data-navegar="membros" class="oculto" data-requer-login>Membros</button>
-      <button type="button" data-navegar="admin" class="oculto" data-requer-admin>Administração</button>
+      <div class="grupo-navegacao">
+        <span class="grupo-navegacao-titulo">Clube</span>
+        <button type="button" data-navegar="inicio" aria-current="page">Início</button>
+        <button type="button" data-navegar="metricas">Métricas</button>
+        <button type="button" data-navegar="livros">Biblioteca</button>
+        <button type="button" data-navegar="escritores">Escritores</button>
+        <button type="button" data-navegar="comunidade">Comunidade</button>
+      </div>
+      <div class="grupo-navegacao">
+        <span class="grupo-navegacao-titulo">Pessoal</span>
+        <button type="button" data-navegar="estante" class="oculto" data-requer-login>Minha estante</button>
+        <button type="button" data-navegar="membros" class="oculto" data-requer-login>Membros</button>
+      </div>
+      <div class="grupo-navegacao">
+        <span class="grupo-navegacao-titulo">Gestão</span>
+        <button type="button" data-navegar="admin" class="oculto" data-requer-admin>Administração</button>
+      </div>
     </nav>
   </header>
 

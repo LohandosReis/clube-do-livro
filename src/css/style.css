@@ -3539,6 +3539,15 @@ header small {
   order: 3;
   margin-top: auto;
   padding-top: 1rem;
+  position: fixed;
+  top: 1.45rem;
+  right: clamp(1.5rem, 4vw, 3.5rem);
+  z-index: 30;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 16px rgba(52, 76, 60, 0.06);
 }
 
 .navegacao-principal {
@@ -3550,6 +3559,30 @@ header small {
   overflow: visible;
   padding: 0;
   border: 0;
+}
+
+.grupo-navegacao {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.grupo-navegacao:not(:has(> button:not(.oculto))) {
+  display: none;
+}
+
+.grupo-navegacao-titulo {
+  padding: 0.65rem 0.8rem 0.2rem;
+  color: #899187;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.grupo-navegacao + .grupo-navegacao {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--cor-borda);
 }
 
 .navegacao-principal button {
@@ -3619,6 +3652,7 @@ main {
   align-items: flex-end;
   margin-bottom: 1.7rem;
   padding-bottom: 1.35rem;
+  padding-right: clamp(10rem, 22vw, 18rem);
   border-color: var(--cor-borda);
 }
 
@@ -3822,11 +3856,16 @@ summary:focus-visible {
   }
 
   .header-acoes {
+    position: static;
     order: 2;
     justify-content: flex-end;
     gap: 0.35rem;
     margin: 0;
     padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .header-acoes button {
@@ -3857,6 +3896,24 @@ summary:focus-visible {
     box-shadow: 0 -7px 24px rgba(52, 76, 60, 0.09);
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .grupo-navegacao {
+    display: contents;
+  }
+
+  .grupo-navegacao:not(:has(> button:not(.oculto))) {
+    display: contents;
+  }
+
+  .grupo-navegacao-titulo {
+    display: none;
+  }
+
+  .grupo-navegacao + .grupo-navegacao {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .navegacao-principal::-webkit-scrollbar {
@@ -3893,6 +3950,11 @@ summary:focus-visible {
     align-items: flex-start;
     margin-bottom: 1.1rem;
     padding-bottom: 1rem;
+    padding-right: 0;
+  }
+
+  .escritores-busca > .sr-only {
+    width: 1px;
   }
 
   .pagina-cabecalho h2 {
