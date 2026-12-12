@@ -74,6 +74,7 @@ const estadoApp = {
   edicaoLeitura: null,
   metasLeitura: null,
   metricasGrupo: null,
+  metricasHistoricasGrupo: null,
   cartoesProgressoPublicos: [],
   progressoPublicado: null,
   cartaoProgressoBlob: null,

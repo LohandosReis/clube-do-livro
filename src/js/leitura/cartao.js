@@ -169,6 +169,103 @@ window.gerarCartaoProgresso = async () => {
   }
 };
 
+window.gerarCartaoLivroEstante = async (livro) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Este navegador não permite gerar a imagem do cartão.');
+
+  const fundo = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  fundo.addColorStop(0, '#f7f6f0');
+  fundo.addColorStop(1, '#e6eee3');
+  ctx.fillStyle = fundo;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#344c3c';
+  ctx.fillRect(0, 0, canvas.width, 22);
+
+  ctx.fillStyle = '#344c3c';
+  ctx.font = '700 32px Arial, sans-serif';
+  ctx.fillText('MINHA ESTANTE', 72, 100);
+  ctx.fillStyle = '#6d786e';
+  ctx.font = '24px Arial, sans-serif';
+  ctx.fillText('UMA LEITURA QUE QUERO COMPARTILHAR', 72, 140);
+
+  ctx.save();
+  ctx.translate(900, 102);
+  ctx.rotate(-0.2);
+  ctx.fillStyle = '#82977d';
+  ctx.beginPath();
+  ctx.moveTo(0, 55);
+  ctx.bezierCurveTo(10, 4, 58, -18, 110, -8);
+  ctx.bezierCurveTo(98, 42, 55, 75, 0, 55);
+  ctx.fill();
+  ctx.strokeStyle = '#344c3c';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(8, 52);
+  ctx.lineTo(91, 4);
+  ctx.stroke();
+  ctx.restore();
+
+  const capa = await carregarCapaParaCartao(livro.capa_url || '');
+  const xCapa = 72;
+  const yCapa = 210;
+  const larguraCapa = 390;
+  const alturaCapa = 580;
+  if (capa) {
+    const escala = Math.min(larguraCapa / capa.width, alturaCapa / capa.height);
+    const largura = capa.width * escala;
+    const altura = capa.height * escala;
+    ctx.fillStyle = 'rgba(52, 76, 60, 0.12)';
+    ctx.fillRect(xCapa + 12, yCapa + 12, largura, altura);
+    ctx.drawImage(capa, xCapa, yCapa, largura, altura);
+  } else {
+    ctx.fillStyle = '#dce5d8';
+    ctx.fillRect(xCapa, yCapa, larguraCapa, alturaCapa);
+    ctx.fillStyle = '#344c3c';
+    ctx.font = '700 32px Arial, sans-serif';
+    desenharTextoQuebrado(ctx, livro.titulo, xCapa + 28, yCapa + 220, larguraCapa - 56, 44, 5);
+  }
+
+  const xTexto = 520;
+  ctx.fillStyle = '#26342b';
+  ctx.font = '700 52px Arial, sans-serif';
+  desenharTextoQuebrado(ctx, livro.titulo, xTexto, 300, 480, 66, 4);
+  ctx.fillStyle = '#6d786e';
+  ctx.font = '30px Arial, sans-serif';
+  desenharTextoQuebrado(ctx, livro.autor || 'Autor desconhecido', xTexto, 590, 480, 42, 2);
+
+  const status = STATUS_ESTANTE[livro.status] || 'Na minha estante';
+  ctx.fillStyle = '#344c3c';
+  ctx.font = '700 30px Arial, sans-serif';
+  ctx.fillText(status.toLocaleUpperCase('pt-BR'), xTexto, 710);
+
+  const totalPaginas = Number(livro.paginas_totais) || 0;
+  const paginasLidas = Number(livro.paginas_lidas) || 0;
+  if (totalPaginas > 0) {
+    const percentual = Math.min(100, Math.round(paginasLidas / totalPaginas * 100));
+    ctx.fillStyle = '#26342b';
+    ctx.font = '700 58px Arial, sans-serif';
+    ctx.fillText(`${percentual}%`, xTexto, 830);
+    ctx.fillStyle = '#6d786e';
+    ctx.font = '26px Arial, sans-serif';
+    ctx.fillText(`${paginasLidas} de ${totalPaginas} páginas`, xTexto, 875);
+    ctx.fillStyle = '#d8e0d4';
+    ctx.fillRect(xTexto, 910, 460, 18);
+    ctx.fillStyle = '#82977d';
+    ctx.fillRect(xTexto, 910, 460 * percentual / 100, 18);
+  }
+
+  ctx.fillStyle = '#344c3c';
+  ctx.font = '600 28px Arial, sans-serif';
+  ctx.fillText('Clube do Livro · Leituras que aproximam', 72, 1270);
+
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('Não foi possível gerar a imagem do livro.');
+  return blob;
+};
+
 window.baixarCartaoProgresso = async () => {
   if (!estadoApp.cartaoProgressoBlob) {
     return alert('Gere o cartão antes de baixá-lo.');

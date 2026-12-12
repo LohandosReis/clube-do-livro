@@ -3,6 +3,7 @@ const EMOJIS_NOTIFICACAO = {
   resposta: '↩️',
   curtida: '❤️',
   progresso: '📊',
+  lembrete_leitura: '📖',
   postagem: '📚',
   indicacao: '📌',
   resenha: '✍️'
@@ -136,25 +137,25 @@ function urlBase64ToUint8Array(base64String) {
 async function ativarNotificacoesPush() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
     alert('Este navegador não oferece notificações push. Você continuará recebendo o histórico dentro do aplicativo.');
-    return;
+    return false;
   }
   if (!('Notification' in window)) {
     alert('Este navegador não permite notificações do sistema.');
-    return;
+    return false;
   }
 
   const permissao = await Notification.requestPermission();
   if (permissao !== 'granted') {
     document.getElementById('notificacoes-status').textContent =
       'As notificações foram bloqueadas ou canceladas. Você pode permitir novamente nas configurações do navegador.';
-    return;
+    return false;
   }
 
   const chavePublica = document.documentElement.dataset.vapidPublicKey || '';
   if (!chavePublica) {
     document.getElementById('notificacoes-status').textContent =
       'Permissão concedida. Configure a chave VAPID no servidor para ativar notificações com o app fechado.';
-    return;
+    return false;
   }
 
   try {
@@ -182,10 +183,69 @@ async function ativarNotificacoesPush() {
 
     document.getElementById('notificacoes-status').textContent =
       'Notificações push ativadas neste aparelho.';
+    return true;
   } catch (error) {
     console.error('Erro ao ativar notificações push:', error);
     alert(`Não foi possível ativar as notificações: ${error.message}`);
+    return false;
   }
+}
+
+async function carregarPreferenciaLembretesLeitura() {
+  const campo = document.getElementById('preferencia-lembretes-leitura');
+  const status = document.getElementById('preferencia-lembretes-status');
+  if (!campo || !status) return;
+  campo.checked = false;
+  if (!estadoApp.usuario) {
+    status.textContent = 'Entre na sua conta e ative as notificações para receber lembretes.';
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('preferencias_notificacoes_clube')
+    .select('lembretes_leitura')
+    .eq('usuario_id', estadoApp.usuario.id)
+    .maybeSingle();
+  if (error) {
+    status.textContent = 'Não foi possível carregar esta preferência. Verifique se a migração atualizada do Supabase foi aplicada.';
+    console.error('Erro ao carregar preferência de lembretes:', error);
+    return;
+  }
+  campo.checked = Boolean(data?.lembretes_leitura);
+  status.textContent = campo.checked
+    ? 'Lembretes semanais ativados. Eles só chegam quando você permitir notificações push neste aparelho.'
+    : 'Ative para receber uma mensagem carinhosa se ficar 7 dias sem atualizar uma leitura.';
+}
+
+async function salvarPreferenciaLembretesLeitura(ativar) {
+  const campo = document.getElementById('preferencia-lembretes-leitura');
+  const status = document.getElementById('preferencia-lembretes-status');
+  if (!estadoApp.usuario || !campo || !status) return;
+
+  if (ativar && !await ativarNotificacoesPush()) {
+    campo.checked = false;
+    status.textContent = 'Permita as notificações push neste aparelho para ativar os lembretes.';
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('preferencias_notificacoes_clube')
+    .upsert({
+      usuario_id: estadoApp.usuario.id,
+      lembretes_leitura: ativar,
+      atualizado_em: new Date().toISOString()
+    }, { onConflict: 'usuario_id' });
+  if (error) {
+    campo.checked = !ativar;
+    status.textContent = 'Não foi possível salvar. Verifique se a migração atualizada do Supabase foi aplicada.';
+    console.error('Erro ao salvar preferência de lembretes:', error);
+    alert(`Não foi possível salvar a preferência de lembretes: ${error.message}`);
+    return;
+  }
+
+  status.textContent = ativar
+    ? 'Tudo certo! Se ficar 7 dias sem atualizar a leitura, o Clube enviará um lembrete às 10h.'
+    : 'Lembretes semanais desativados.';
 }
 
 function iniciarRealtimeNotificacoes() {

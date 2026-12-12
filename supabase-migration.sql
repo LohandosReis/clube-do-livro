@@ -1312,6 +1312,7 @@ as $$
 declare
   resultado jsonb;
   progresso_coletivo jsonb;
+  ritmo_grupo jsonb;
 begin
   if not exists (
     select 1
@@ -1331,6 +1332,7 @@ begin
       'paginas_medias_por_membro', 0,
       'progresso_medio_percentual', 0,
       'progresso_por_edicao', '[]'::jsonb,
+      'ritmo_por_faixa', '[]'::jsonb,
       'atividade_anonima', '[]'::jsonb
     );
   end if;
@@ -1357,7 +1359,6 @@ begin
           and p2.data_leitura between current_date - 13 and current_date
           and p2.paginas_lidas > 0
         group by p2.data_leitura
-        having count(distinct p2.usuario_id) >= 3
         order by p2.data_leitura desc
         limit 14
       ) atividade
@@ -1428,8 +1429,205 @@ begin
   ) leitura on true
   where edicao.encontro_id = p_encontro_id;
 
-  return resultado || progresso_coletivo;
+  with participantes as (
+    select
+      integrantes.usuario_id,
+      coalesce(paginas.total_paginas, 0)::numeric as paginas_lidas,
+      coalesce(nullif(edicao.paginas_totais, 0), nullif(encontro.paginas_totais, 0)) as paginas_totais
+    from public.encontros encontro
+    cross join lateral (
+      select ed.usuario_id
+      from public.edicoes_leitura ed
+      where ed.encontro_id = p_encontro_id
+      union
+      select p.usuario_id
+      from public.progresso_leitura p
+      where p.encontro_id = p_encontro_id
+        and p.data_leitura <= current_date
+    ) integrantes
+    left join public.edicoes_leitura edicao
+      on edicao.usuario_id = integrantes.usuario_id
+      and edicao.encontro_id = encontro.id
+    left join lateral (
+      select coalesce(sum(p.paginas_lidas), 0) as total_paginas
+      from public.progresso_leitura p
+      where p.usuario_id = integrantes.usuario_id
+        and p.encontro_id = encontro.id
+        and p.data_leitura <= current_date
+    ) paginas on true
+    where encontro.id = p_encontro_id
+  ),
+  classificados as (
+    select
+      case
+        when paginas_lidas >= paginas_totais then 'Concluíram'
+        when paginas_lidas >= paginas_totais * 0.75 then '75% a 99%'
+        when paginas_lidas >= paginas_totais * 0.50 then '50% a 74%'
+        when paginas_lidas >= paginas_totais * 0.25 then '25% a 49%'
+        else 'Até 24%'
+      end as faixa,
+      case
+        when paginas_lidas >= paginas_totais then 1
+        when paginas_lidas >= paginas_totais * 0.75 then 2
+        when paginas_lidas >= paginas_totais * 0.50 then 3
+        when paginas_lidas >= paginas_totais * 0.25 then 4
+        else 5
+      end as ordem
+    from participantes
+    where paginas_totais > 0
+  ),
+  grupos as (
+    select faixa, ordem, count(*)::integer as participantes
+    from classificados
+    group by faixa, ordem
+  ),
+  percentuais as (
+    select
+      faixa,
+      ordem,
+      participantes,
+      round(100.0 * participantes / nullif(sum(participantes) over (), 0), 1) as percentual
+    from grupos
+  )
+  select coalesce(jsonb_agg(
+    jsonb_build_object(
+      'faixa', faixa,
+      'participantes', participantes,
+      'percentual', percentual
+    ) order by ordem
+  ), '[]'::jsonb)
+  into ritmo_grupo
+  from percentuais;
+
+  return resultado || progresso_coletivo
+    || jsonb_build_object('ritmo_por_faixa', coalesce(ritmo_grupo, '[]'::jsonb));
 end;
+$$;
+
+create or replace function public.clube_metricas_historicas()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  with livros as (
+    select e.id, e.genero
+    from public.encontros e
+    where e.status in ('atual', 'lido')
+      and coalesce(e.tipo_postagem, 'clube') = 'clube'
+  ),
+  paginas_por_genero as (
+    select
+      min(btrim(g.genero)) as genero,
+      sum(p.paginas_lidas)::numeric as paginas
+    from livros l
+    cross join lateral regexp_split_to_table(coalesce(l.genero, 'Outro'), '[,;|]') as g(genero)
+    join public.progresso_leitura p
+      on p.encontro_id = l.id
+      and p.data_leitura <= current_date
+      and p.paginas_lidas > 0
+    where btrim(g.genero) <> ''
+    group by lower(btrim(g.genero))
+  ),
+  generos_com_percentual as (
+    select
+      genero,
+      paginas,
+      round(100.0 * paginas / nullif(sum(paginas) over (), 0), 1) as percentual
+    from paginas_por_genero
+  ),
+  registros_diarios as (
+    select
+      l.id as encontro_id,
+      p.usuario_id,
+      p.data_leitura,
+      p.paginas_lidas,
+      coalesce(nullif(ed.paginas_totais, 0), nullif(e.paginas_totais, 0)) as paginas_totais
+    from livros l
+    join public.encontros e on e.id = l.id
+    join public.progresso_leitura p
+      on p.encontro_id = l.id
+      and p.data_leitura <= current_date
+      and p.paginas_lidas > 0
+    left join public.edicoes_leitura ed
+      on ed.usuario_id = p.usuario_id
+      and ed.encontro_id = p.encontro_id
+  ),
+  progresso_acumulado as (
+    select
+      encontro_id,
+      usuario_id,
+      data_leitura,
+      paginas_totais,
+      sum(paginas_lidas) over (
+        partition by encontro_id, usuario_id
+        order by data_leitura
+      ) as paginas_acumuladas
+    from registros_diarios
+    where paginas_totais > 0
+  ),
+  conclusoes as (
+    select
+      encontro_id,
+      usuario_id,
+      min(data_leitura) as primeiro_dia,
+      min(data_leitura) filter (where paginas_acumuladas >= paginas_totais) as dia_conclusao
+    from progresso_acumulado
+    group by encontro_id, usuario_id
+    having bool_or(paginas_acumuladas >= paginas_totais)
+  ),
+  duracoes as (
+    select greatest(dia_conclusao - primeiro_dia, 0) as dias
+    from conclusoes
+  ),
+  duracoes_por_faixa as (
+    select
+      case
+        when dias <= 7 then 'Até 7 dias'
+        when dias <= 30 then '8 a 30 dias'
+        else 'Mais de 30 dias'
+      end as faixa,
+      case
+        when dias <= 7 then 1
+        when dias <= 30 then 2
+        else 3
+      end as ordem,
+      count(*)::integer as leituras
+    from duracoes
+    group by 1, 2
+  ),
+  duracoes_com_percentual as (
+    select
+      faixa,
+      ordem,
+      leituras,
+      round(100.0 * leituras / nullif(sum(leituras) over (), 0), 1) as percentual
+    from duracoes_por_faixa
+  )
+  select jsonb_build_object(
+    'generos_mais_lidos', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'genero', genero,
+          'paginas', paginas,
+          'percentual', percentual
+        ) order by paginas desc
+      )
+      from generos_com_percentual
+    ), '[]'::jsonb),
+    'tempo_para_concluir', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'faixa', faixa,
+          'leituras', leituras,
+          'percentual', percentual
+        ) order by ordem
+      )
+      from duracoes_com_percentual
+    ), '[]'::jsonb),
+    'media_dias_para_concluir', coalesce((select round(avg(dias), 1) from duracoes), 0)
+  );
 $$;
 
 create or replace function public.clube_cartoes_progresso_publicos(p_encontro_id bigint)
@@ -1497,6 +1695,9 @@ $$;
 revoke all on function public.clube_metricas_grupo(bigint) from public;
 revoke all on function public.clube_metricas_grupo(bigint) from anon;
 grant execute on function public.clube_metricas_grupo(bigint) to anon, authenticated;
+
+revoke all on function public.clube_metricas_historicas() from public, anon;
+grant execute on function public.clube_metricas_historicas() to anon, authenticated;
 
 revoke all on function public.clube_cartoes_progresso_publicos(bigint) from public;
 revoke all on function public.clube_cartoes_progresso_publicos(bigint) from anon;
@@ -1881,6 +2082,15 @@ create table if not exists public.notificacoes_clube (
   criado_em timestamptz not null default now()
 );
 
+alter table public.notificacoes_clube
+  drop constraint if exists notificacoes_clube_tipo_check;
+alter table public.notificacoes_clube
+  add constraint notificacoes_clube_tipo_check
+  check (tipo in (
+    'comentario', 'resposta', 'curtida', 'progresso', 'postagem',
+    'indicacao', 'resenha', 'lembrete_leitura'
+  ));
+
 create index if not exists notificacoes_destinatario_criado_idx
   on public.notificacoes_clube (destinatario_id, criado_em desc);
 create index if not exists notificacoes_destinatario_nao_lidas_idx
@@ -1907,8 +2117,12 @@ create table if not exists public.preferencias_notificacoes_clube (
   postagens boolean not null default true,
   indicacoes boolean not null default true,
   resenhas boolean not null default true,
+  lembretes_leitura boolean not null default false,
   atualizado_em timestamptz not null default now()
 );
+
+alter table public.preferencias_notificacoes_clube
+  add column if not exists lembretes_leitura boolean not null default false;
 
 alter table public.notificacoes_clube enable row level security;
 alter table public.push_inscricoes_clube enable row level security;
@@ -2248,3 +2462,109 @@ drop trigger if exists clube_push_notificacao_insert on public.notificacoes_club
 create trigger clube_push_notificacao_insert
   after insert on public.notificacoes_clube
   for each row execute function public.clube_disparar_push_notificacao();
+
+create extension if not exists pg_cron with schema pg_catalog;
+
+create or replace function public.clube_enviar_lembretes_leitura_semanais()
+returns integer
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  total_enviados integer;
+begin
+  if extract(hour from now() at time zone 'America/Sao_Paulo') <> 10
+    or extract(minute from now() at time zone 'America/Sao_Paulo') <> 0 then
+    return 0;
+  end if;
+
+  with leitura_atual as (
+    select e.id, e.titulo
+    from public.encontros e
+    where e.status = 'atual'
+      and coalesce(e.tipo_postagem, 'clube') = 'clube'
+    order by e.data_encontro desc nulls last, e.id desc
+    limit 1
+  ),
+  elegiveis as (
+    select preferencias.usuario_id, leitura.id as encontro_id, leitura.titulo
+    from public.preferencias_notificacoes_clube preferencias
+    cross join leitura_atual leitura
+    where preferencias.lembretes_leitura
+      and exists (
+        select 1
+        from public.push_inscricoes_clube inscricao
+        where inscricao.usuario_id = preferencias.usuario_id
+      )
+      and not exists (
+        select 1
+        from public.progresso_leitura progresso
+        where progresso.usuario_id = preferencias.usuario_id
+          and progresso.encontro_id = leitura.id
+          and progresso.data_leitura >= current_date - 6
+          and progresso.data_leitura <= current_date
+          and progresso.paginas_lidas > 0
+      )
+      and not exists (
+        select 1
+        from public.notificacoes_clube notificacao
+        where notificacao.destinatario_id = preferencias.usuario_id
+          and notificacao.tipo = 'lembrete_leitura'
+          and notificacao.criado_em >= now() - interval '7 days'
+      )
+  )
+  insert into public.notificacoes_clube (
+    destinatario_id, tipo, titulo, mensagem, url_destino
+  )
+  select
+    elegiveis.usuario_id,
+    'lembrete_leitura',
+    'Um carinho do Clube do Livro',
+    case floor(random() * 3)::integer
+      when 0 then format(
+        'Como você está? Quando puder, conte o que está achando de “%s” e atualize seu progresso. Sua leitura faz falta por aqui!',
+        elegiveis.titulo
+      )
+      when 1 then format(
+        'Passando para saber como está sua leitura de “%s”. Registre suas páginas ou indique um livro para o próximo encontro!',
+        elegiveis.titulo
+      )
+      else format(
+        'Esperamos que esteja tudo bem! O que está achando de “%s”? Se quiser, atualize sua leitura e compartilhe uma indicação com o clube.',
+        elegiveis.titulo
+      )
+    end,
+    './?secao=metricas'
+  from elegiveis;
+
+  get diagnostics total_enviados = row_count;
+  return total_enviados;
+end;
+$$;
+
+revoke all on function public.clube_enviar_lembretes_leitura_semanais()
+  from public, anon, authenticated;
+grant execute on function public.clube_enviar_lembretes_leitura_semanais()
+  to postgres;
+
+do $$
+declare
+  job_id bigint;
+begin
+  select jobid into job_id
+  from cron.job
+  where jobname = 'clube-lembretes-leitura-semanais'
+  limit 1;
+
+  if job_id is not null then
+    perform cron.unschedule(job_id);
+  end if;
+
+  perform cron.schedule(
+    'clube-lembretes-leitura-semanais',
+    '0 * * * *',
+    'select public.clube_enviar_lembretes_leitura_semanais();'
+  );
+end;
+$$;

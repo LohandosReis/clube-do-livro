@@ -296,6 +296,11 @@ const PAGINAS_APP = {
     titulo: 'Comunidade',
     descricao: 'Explore indicações, avaliações, comentários e o guia de discussão.'
   },
+  'perfil-hub': {
+    etiqueta: 'MINHA CONTA',
+    titulo: 'Meu espaço',
+    descricao: 'Acesse suas leituras, conquistas e configurações.'
+  },
   perfil: {
     etiqueta: 'CONTA',
     titulo: 'Meu perfil',
@@ -332,6 +337,56 @@ let paginaAtualApp = 'inicio';
 let historicoNavegacaoApp = [];
 let paginaAposFluxoConta = '';
 let direcaoTrocaPagina = '';
+
+function aplicarTemaApp(tema, salvar = true) {
+  const temas = ['classico', 'branco', 'escuro'];
+  const temaValido = temas.includes(tema) ? tema : 'classico';
+  document.documentElement.dataset.tema = temaValido;
+  document.querySelectorAll('[data-tema-app]').forEach(botao => {
+    botao.setAttribute('aria-pressed', String(botao.dataset.temaApp === temaValido));
+  });
+  const corTema = temaValido === 'escuro' ? '#17211b' : temaValido === 'branco' ? '#ffffff' : '#f7f6f0';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', corTema);
+
+  if (salvar) {
+    try {
+      localStorage.setItem('clube-tema', temaValido);
+    } catch (error) {
+      console.warn('Não foi possível salvar o tema neste aparelho:', error);
+    }
+  }
+}
+
+function carregarTemaApp() {
+  try {
+    aplicarTemaApp(localStorage.getItem('clube-tema') || 'classico', false);
+  } catch (error) {
+    console.warn('Não foi possível ler o tema salvo neste aparelho:', error);
+    aplicarTemaApp('classico', false);
+  }
+}
+
+function renderizarPerfilHub() {
+  const nome = estadoApp.perfilUsuario?.nome ||
+    estadoApp.usuario?.user_metadata?.nome ||
+    estadoApp.usuario?.email?.split('@')[0] ||
+    'Leitor(a)';
+  const apelido = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24) || 'leitor';
+  const foto = estadoApp.perfilUsuario?.foto_url || avatarPadrao(nome);
+  const fotoHub = document.getElementById('perfil-hub-foto');
+  fotoHub.src = foto;
+  fotoHub.alt = `Foto de ${nome}`;
+  fotoHub.onerror = () => {
+    fotoHub.onerror = null;
+    fotoHub.src = avatarPadrao(nome);
+  };
+  document.getElementById('perfil-hub-nome').textContent = nome;
+  document.getElementById('perfil-hub-apelido').textContent = `@${apelido}`;
+  document.getElementById('btn-entrar-hub').classList.toggle('oculto', Boolean(estadoApp.usuario));
+  document.getElementById('preferencia-lembretes-leitura').disabled = !estadoApp.usuario;
+  if (estadoApp.usuario) carregarPreferenciaLembretesLeitura();
+}
 
 function obterPaginaSolicitada() {
   if (estadoApp.recuperacaoSenhaAtiva) return 'conta';
@@ -371,6 +426,7 @@ function aplicarPaginaApp(pagina, rolar = true) {
   }
 
   paginaAtualApp = pagina;
+  atualizarVisibilidadeMetricasGrupo();
   document.querySelectorAll('[data-pagina-app]').forEach(secao => {
     secao.classList.toggle('pagina-inativa', secao.dataset.paginaApp !== pagina);
   });
@@ -387,6 +443,8 @@ function aplicarPaginaApp(pagina, rolar = true) {
     document.getElementById('pagina-estante-pessoal').classList.remove('oculto');
   } else if (pagina === 'escritores') {
     document.getElementById('secao-escritores').classList.remove('oculto');
+  } else if (pagina === 'perfil-hub') {
+    renderizarPerfilHub();
   }
 
   const configuracao = PAGINAS_APP[pagina];
@@ -411,6 +469,10 @@ function aplicarPaginaApp(pagina, rolar = true) {
       botao.removeAttribute('aria-current');
     }
   });
+  const paginaMaisAtiva = !['inicio', 'metricas', 'livros', 'escritores', 'comunidade'].includes(pagina);
+  const botaoMais = document.getElementById('btn-menu-mais-mobile');
+  if (paginaMaisAtiva) botaoMais?.setAttribute('aria-current', 'page');
+  else botaoMais?.removeAttribute('aria-current');
 
   if (rolar) window.scrollTo({ top: 0, behavior: 'smooth' });
   if (pagina === 'perfil' && estadoApp.usuario) carregarMeuPerfil();
@@ -436,6 +498,15 @@ function aplicarPaginaApp(pagina, rolar = true) {
     inicializarSessaoEscritores();
   }
   return true;
+}
+
+function atualizarVisibilidadeMetricasGrupo() {
+  const secao = document.getElementById('metricas-grupo');
+  if (!secao) return;
+  secao.dataset.paginaApp = window.matchMedia('(max-width: 760px)').matches
+    ? 'inicio'
+    : 'metricas';
+  secao.classList.toggle('pagina-inativa', secao.dataset.paginaApp !== paginaAtualApp);
 }
 
 function abrirDetalhesLivro(id) {
@@ -598,7 +669,21 @@ function registrarEventos() {
     const id = acao.dataset.id;
     switch (acao.dataset.action) {
       case 'abrir-meu-perfil':
-        abrirPainelPerfil();
+        if (window.innerWidth <= 760) navegarParaPagina('perfil-hub');
+        else abrirPainelPerfil();
+        break;
+      case 'abrir-configuracoes-perfil':
+        document.getElementById('perfil-hub-configuracoes').classList.remove('oculto');
+        document.getElementById('perfil-hub-configuracoes').scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+        break;
+      case 'fechar-configuracoes-perfil':
+        document.getElementById('perfil-hub-configuracoes').classList.add('oculto');
+        break;
+      case 'sair-do-perfil-hub':
+        sairDaConta();
         break;
       case 'abrir-notificacoes':
         document.getElementById('painel-notificacoes').classList.toggle('oculto');
@@ -718,6 +803,9 @@ function registrarEventos() {
       else navegarParaPagina(pagina);
     });
   });
+  document.querySelectorAll('[data-tema-app]').forEach(botao => {
+    botao.addEventListener('click', () => aplicarTemaApp(botao.dataset.temaApp));
+  });
 
   document.getElementById('btn-voltar-pagina').onclick = voltarPaginaAnterior;
   document.getElementById('btn-abrir-conta').onclick = () => {
@@ -729,6 +817,9 @@ function registrarEventos() {
   };
   document.getElementById('btn-marcar-notificacoes').onclick = marcarNotificacoesComoLidas;
   document.getElementById('btn-ativar-notificacoes').onclick = ativarNotificacoesPush;
+  document.getElementById('preferencia-lembretes-leitura').addEventListener('change', event => {
+    salvarPreferenciaLembretesLeitura(event.currentTarget.checked);
+  });
 
   configurarSeletorFotoPerfil('perfil-foto', 'perfil-foto-atual', 'perfil-foto-feedback');
   configurarSeletorFotoPerfil('user-cad-foto', 'user-cad-foto-preview', 'user-cad-foto-feedback');
@@ -1337,7 +1428,16 @@ function registrarEventos() {
 
 montarSeletoresDeGenero();
 registrarEventos();
+carregarTemaApp();
+window.addEventListener('resize', atualizarVisibilidadeMetricasGrupo);
 aplicarPaginaApp('inicio', false);
+window.setInterval(() => {
+  const mobile = window.matchMedia('(max-width: 760px)').matches;
+  const metricasEstaoVisiveis = mobile
+    ? paginaAtualApp === 'inicio'
+    : paginaAtualApp === 'metricas';
+  if (metricasEstaoVisiveis && !document.hidden) carregarMetricasGrupo();
+}, 60000);
 iniciarMonitoramentoRecuperacaoSenha();
 inicializarRastreamentoVisitas().catch(error => {
   console.error('Não foi possível registrar a visita ao site:', error);

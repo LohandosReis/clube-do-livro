@@ -529,6 +529,65 @@ function renderizarInteracoesProgresso(cartao) {
   `;
 }
 
+function renderizarGraficosMetricasHistoricas() {
+  const metricas = estadoApp.metricasHistoricasGrupo || {};
+  const generos = Array.isArray(metricas.generos_mais_lidos) ? metricas.generos_mais_lidos : [];
+  const faixasTempo = Array.isArray(metricas.tempo_para_concluir) ? metricas.tempo_para_concluir : [];
+  const faixasProgresso = Array.isArray(estadoApp.metricasGrupo?.ritmo_por_faixa)
+    ? estadoApp.metricasGrupo.ritmo_por_faixa
+    : [];
+  const cores = ['#82977d', '#d8b27b', '#a97d87', '#7c93ad', '#b08b62', '#8795a1'];
+  let acumulado = 0;
+  const fatias = generos.map((item, indice) => {
+    const percentual = Math.min(100, Math.max(0, Number(item.percentual) || 0));
+    const inicio = acumulado;
+    acumulado = Math.min(100, acumulado + percentual);
+    return `${cores[indice % cores.length]} ${inicio}% ${acumulado}%`;
+  });
+  const totalDias = Number(metricas.media_dias_para_concluir) || 0;
+  const mediaDias = totalDias.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  const criarLinhasGrafico = (itens, rotulo, campoValor, unidade) => itens.length
+    ? `<div class="metrica-grafico-lista">${itens.map((item, indice) => {
+        const percentual = Math.min(100, Math.max(0, Number(item.percentual) || 0));
+        return `
+          <div class="metrica-grafico-linha">
+            <div class="metrica-grafico-rotulo"><span><i class="metrica-grafico-cor metrica-grafico-cor-${indice % cores.length}"></i>${escaparHTML(item[rotulo])}</span><strong>${percentual.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</strong></div>
+            <div class="metrica-grafico-fundo" role="progressbar" aria-label="${escaparHTML(item[rotulo])}" aria-valuenow="${percentual}" aria-valuemin="0" aria-valuemax="100"><span class="metrica-grafico-valor metrica-grafico-cor-${indice % cores.length}" style="width:${percentual}%"></span></div>
+            <small>${Number(item[campoValor]) || 0} ${unidade}</small>
+          </div>
+        `;
+      }).join('')}</div>`
+    : '<p class="texto-suave">Os gráficos aparecerão conforme o grupo registrar leituras.</p>';
+
+  return `
+    <section class="metricas-historicas-grupo">
+      <h3>Mais métricas do Clube</h3>
+      <p class="texto-suave">Percentuais anônimos, atualizados com os registros de leitura do grupo.</p>
+      <div class="metricas-graficos-grid">
+        <article class="metrica-grafico-card">
+          <h4>Gêneros mais lidos</h4>
+          ${generos.length
+            ? `<div class="metrica-generos-conteudo">
+                <div class="metrica-grafico-pizza" role="img" aria-label="Distribuição de páginas lidas por gênero" style="background:conic-gradient(${fatias.join(', ')})"></div>
+                ${criarLinhasGrafico(generos, 'genero', 'paginas', 'páginas')}
+              </div>`
+            : '<p class="texto-suave">Os gêneros serão calculados quando houver páginas registradas em leituras do Clube.</p>'}
+        </article>
+        <article class="metrica-grafico-card">
+          <h4>Ritmo da leitura atual</h4>
+          <p class="texto-suave">Percentual de leitores em cada faixa de progresso, sem identificar pessoas.</p>
+          ${criarLinhasGrafico(faixasProgresso, 'faixa', 'participantes', 'leitores')}
+        </article>
+        <article class="metrica-grafico-card">
+          <h4>Tempo para concluir</h4>
+          <p class="texto-suave">Média registrada: ${mediaDias} ${totalDias === 1 ? 'dia' : 'dias'} por leitura concluída.</p>
+          ${criarLinhasGrafico(faixasTempo, 'faixa', 'leituras', 'leituras concluídas')}
+        </article>
+      </div>
+    </section>
+  `;
+}
+
 function renderizarMetricasGrupo() {
   const painel = document.getElementById('painel-metricas-grupo');
   const cartoesContainer = document.getElementById('cartoes-publicos-grupo');
@@ -538,7 +597,7 @@ function renderizarMetricasGrupo() {
     item => item.status === 'atual' && (item.tipo_postagem || 'clube') === 'clube'
   );
   if (!temLeituraAtual) {
-    painel.innerHTML = '<p>As métricas coletivas aparecerão quando o clube iniciar uma leitura.</p>';
+    painel.innerHTML = `<p>As métricas da leitura atual aparecerão quando o clube iniciar um livro.</p>${renderizarGraficosMetricasHistoricas()}`;
     cartoesContainer.innerHTML = '';
     return;
   }
@@ -605,11 +664,12 @@ function renderizarMetricasGrupo() {
       </section>
       <div class="atividade-anonima">
         <h3>Atividade anônima recente</h3>
-        <p>Os nomes de animais são aleatórios e não identificam membros. A atividade diária só aparece quando há pelo menos três leitores naquele dia.</p>
+        <p>São mostrados apenas totais agregados, sem nomes de membros.</p>
         <div class="atividade-anonima-lista">${feed}</div>
       </div>
     `;
   }
+  painel.insertAdjacentHTML('beforeend', renderizarGraficosMetricasHistoricas());
 
   const cartoes = estadoApp.cartoesProgressoPublicos || [];
   if (!cartoes.length) {

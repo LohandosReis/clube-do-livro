@@ -73,10 +73,75 @@
         <span class="grupo-navegacao-titulo">Gestão</span>
         <button type="button" data-navegar="admin" class="oculto" data-requer-admin>Administração</button>
       </div>
+      <button
+        type="button"
+        id="btn-menu-mais-mobile"
+        class="navegacao-mais-mobile"
+        data-navegar="perfil-hub"
+        aria-label="Abrir perfil e mais opções"
+      >Mais</button>
     </nav>
   </header>
 
   <main>
+    <section id="painel-perfil-hub" class="perfil-hub" data-pagina-app="perfil-hub">
+      <div class="perfil-hub-identidade">
+        <img id="perfil-hub-foto" class="perfil-hub-foto" alt="">
+        <div>
+          <h2 id="perfil-hub-nome">Leitor(a)</h2>
+          <p id="perfil-hub-apelido" class="texto-suave">@leitor</p>
+        </div>
+        <button type="button" class="perfil-hub-config-atalho" data-action="abrir-configuracoes-perfil" aria-label="Abrir configurações">⚙</button>
+      </div>
+
+      <section class="card perfil-hub-grupo">
+        <h3>Sua conta</h3>
+        <button type="button" class="perfil-hub-link" data-navegar="perfil" data-requer-login><span aria-hidden="true">♙</span> Meu perfil <span aria-hidden="true">›</span></button>
+        <button type="button" class="perfil-hub-link" data-navegar="estante" data-requer-login><span aria-hidden="true">▤</span> Minhas leituras <span aria-hidden="true">›</span></button>
+        <button type="button" class="perfil-hub-link" data-navegar="metricas" data-requer-login><span aria-hidden="true">♜</span> Minhas conquistas e métricas <span aria-hidden="true">›</span></button>
+        <button type="button" class="perfil-hub-link" data-action="abrir-configuracoes-perfil"><span aria-hidden="true">⚙</span> Configurações <span aria-hidden="true">›</span></button>
+        <button type="button" id="btn-entrar-hub" class="perfil-hub-link oculto" data-navegar="conta"><span aria-hidden="true">♙</span> Entrar ou criar conta <span aria-hidden="true">›</span></button>
+      </section>
+
+      <section class="card perfil-hub-grupo">
+        <h3>Clube do Livro</h3>
+        <button type="button" class="perfil-hub-link" data-navegar="comunidade"><span aria-hidden="true">♡</span> Comunidade <span aria-hidden="true">›</span></button>
+        <button type="button" class="perfil-hub-link" data-navegar="escritores"><span aria-hidden="true">⌕</span> Escritores e obras <span aria-hidden="true">›</span></button>
+        <button type="button" class="perfil-hub-link" data-navegar="membros" data-requer-login><span aria-hidden="true">♧</span> Membros <span aria-hidden="true">›</span></button>
+        <button type="button" class="perfil-hub-link oculto" data-navegar="admin" data-requer-admin><span aria-hidden="true">⚙</span> Administração <span aria-hidden="true">›</span></button>
+        <details class="perfil-hub-detalhe">
+          <summary>Sobre o Clube</summary>
+          <p>Um espaço para acompanhar as leituras do grupo, descobrir livros e compartilhar impressões.</p>
+        </details>
+        <details class="perfil-hub-detalhe">
+          <summary>Ajuda e suporte</summary>
+          <p>Para dúvidas sobre sua conta, leituras ou compartilhamento, fale com a administração do clube pela comunidade.</p>
+        </details>
+        <button type="button" id="btn-sair-hub" class="perfil-hub-link" data-action="sair-do-perfil-hub" data-requer-login><span aria-hidden="true">↪</span> Sair <span aria-hidden="true">›</span></button>
+      </section>
+
+      <section id="perfil-hub-configuracoes" class="card perfil-hub-configuracoes oculto">
+        <div class="perfil-hub-config-cabecalho">
+          <div>
+            <h3>Configurações</h3>
+            <p class="texto-suave">Escolha a aparência e seus lembretes de leitura.</p>
+          </div>
+          <button type="button" class="btn-secundario btn-mini" data-action="fechar-configuracoes-perfil">Fechar</button>
+        </div>
+        <h4>Tema</h4>
+        <div class="perfil-hub-temas" role="group" aria-label="Tema do aplicativo">
+          <button type="button" data-tema-app="classico" aria-pressed="false">Clássico</button>
+          <button type="button" data-tema-app="branco" aria-pressed="false">Branco</button>
+          <button type="button" data-tema-app="escuro" aria-pressed="false">Escuro</button>
+        </div>
+        <label class="opcao-compartilhamento perfil-hub-lembrete">
+          <input type="checkbox" id="preferencia-lembretes-leitura">
+          Receber um lembrete carinhoso a cada 7 dias se eu não atualizar minha leitura
+        </label>
+        <small id="preferencia-lembretes-status" class="texto-suave" role="status" aria-live="polite">Ative as notificações push e escolha receber os lembretes semanais.</small>
+      </section>
+    </section>
+
     <aside id="painel-notificacoes" class="painel-notificacoes oculto" aria-label="Notificações">
       <div class="painel-notificacoes-cabecalho">
         <div>

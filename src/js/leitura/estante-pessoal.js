@@ -165,7 +165,20 @@ async function carregarEstantePublica() {
     const { data, error } = await supabaseClient.rpc('clube_estante_livros_publicos');
     if (error) throw error;
 
-    livrosEstantePublicos = data || [];
+    const livroAtual = estadoApp.encontros.find(
+      encontro => encontro.status === 'atual' && (encontro.tipo_postagem || 'clube') === 'clube'
+    );
+    const tituloAtual = String(livroAtual?.titulo || '').trim().toLocaleLowerCase('pt-BR');
+    const prioridade = livro => {
+      if (tituloAtual && String(livro.titulo || '').trim().toLocaleLowerCase('pt-BR') === tituloAtual) return 0;
+      if (livro.status === 'lendo') return 1;
+      if (livro.status === 'quero_ler') return 2;
+      if (livro.status === 'concluido') return 3;
+      return 4;
+    };
+    livrosEstantePublicos = (data || []).slice().sort(
+      (a, b) => prioridade(a) - prioridade(b)
+    );
     const fotosAssinadas = await assinarFotosDePerfis(
       livrosEstantePublicos.map(livro => ({ foto_url: livro.foto_perfil || '' }))
     );
@@ -394,13 +407,42 @@ async function compartilharLivroEstante(id) {
   const texto = `${status}: “${livro.titulo}”, de ${livro.autor}.${progresso}\n${url.href}`;
 
   try {
+    const blob = await window.gerarCartaoLivroEstante(livro);
+    const nomeArquivo = `minha-leitura-${String(livro.titulo || 'livro')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 48) || 'livro'}.png`;
+    const arquivo = new File([blob], nomeArquivo, { type: 'image/png' });
+
+    if (navigator.share && navigator.canShare?.({ files: [arquivo] })) {
+      await navigator.share({
+        title: livro.titulo,
+        text: `${status}: “${livro.titulo}”, de ${livro.autor}.${progresso}`,
+        files: [arquivo]
+      });
+      return;
+    }
+
+    const linkDownload = document.createElement('a');
+    const urlImagem = URL.createObjectURL(blob);
+    linkDownload.href = urlImagem;
+    linkDownload.download = nomeArquivo;
+    linkDownload.click();
+    window.setTimeout(() => URL.revokeObjectURL(urlImagem), 1000);
+
     if (navigator.share) {
       await navigator.share({ title: livro.titulo, text: texto, url: url.href });
       return;
     }
-    if (!navigator.clipboard?.writeText) throw new Error('Este navegador não permite compartilhar nem copiar o link automaticamente.');
-    await navigator.clipboard.writeText(texto);
-    alert('Link e informações do livro copiados. Agora você pode colar nas redes sociais.');
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(texto);
+      alert('O cartão do livro foi baixado e o texto foi copiado. Agora você pode publicar a imagem nas redes sociais.');
+      return;
+    }
+    alert('O cartão do livro foi baixado. Anexe a imagem ao publicar nas redes sociais.');
   } catch (error) {
     if (error.name === 'AbortError') return;
     console.error('Erro ao compartilhar livro:', error);

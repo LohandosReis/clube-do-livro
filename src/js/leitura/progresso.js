@@ -80,29 +80,40 @@ async function carregarMetricasGrupo() {
   const cartoes = document.getElementById('cartoes-publicos-grupo');
 
   estadoApp.metricasGrupo = null;
+  estadoApp.metricasHistoricasGrupo = null;
   estadoApp.cartoesProgressoPublicos = [];
   estadoApp.curtidasProgressoCompartilhado = [];
   estadoApp.comentariosProgressoCompartilhado = [];
+  const consultaHistorica = supabaseClient.rpc('clube_metricas_historicas');
 
   if (!atual) {
     if (titulo) titulo.textContent = 'Não há uma leitura atual definida pelo clube.';
-    if (painel) painel.innerHTML = '<p>As métricas coletivas aparecerão quando o clube iniciar uma leitura.</p>';
     if (cartoes) cartoes.innerHTML = '';
+    const { data, error } = await consultaHistorica;
+    if (error) console.warn('Erro ao carregar métricas históricas do grupo:', error.message);
+    else estadoApp.metricasHistoricasGrupo = data;
     renderizarMetricasGrupo();
     return;
   }
 
   if (titulo) titulo.textContent = `Métricas coletivas de “${atual.titulo}”`;
 
-  const [resMetricas, resCartoes] = await Promise.all([
+  const [resMetricas, resCartoes, resHistoricas] = await Promise.all([
     supabaseClient.rpc('clube_metricas_grupo', { p_encontro_id: atual.id }),
-    supabaseClient.rpc('clube_cartoes_progresso_publicos', { p_encontro_id: atual.id })
+    supabaseClient.rpc('clube_cartoes_progresso_publicos', { p_encontro_id: atual.id }),
+    consultaHistorica
   ]);
 
   if (resMetricas.error) {
     console.warn('Erro ao carregar métricas coletivas:', resMetricas.error.message);
   } else {
     estadoApp.metricasGrupo = resMetricas.data;
+  }
+
+  if (resHistoricas.error) {
+    console.warn('Erro ao carregar métricas históricas do grupo:', resHistoricas.error.message);
+  } else {
+    estadoApp.metricasHistoricasGrupo = resHistoricas.data;
   }
 
   if (resCartoes.error) {

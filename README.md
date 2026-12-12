@@ -141,7 +141,9 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 
 ### Perfil e diretório de membros
 
-- O botão com a foto e o nome do usuário no cabeçalho abre diretamente a página completa do próprio perfil.
+- No celular, a navegação fixa mantém **Início**, **Métricas**, **Biblioteca** e **Comunidade** acessíveis. **Escritores e obras** também fica disponível no hub **Mais**; no computador, a navegação permanece como antes.
+- O botão com a foto e a opção **Mais** abrem o hub do perfil, com atalhos para leituras, métricas e configurações. No computador, o botão continua abrindo a edição do perfil.
+- As configurações permitem escolher o tema clássico, branco ou escuro; a escolha fica salva neste aparelho.
 - Cada membro pode editar o próprio nome ou apelido, foto, biografia, cidade/estado, gêneros, livros e autores favoritos, link pessoal e um campo personalizado.
 - Cada campo tem uma preferência independente: somente a própria pessoa, membros conectados ou todos os visitantes.
 - O diretório só funciona para membros conectados e lista apenas perfis que ativaram explicitamente a opção de aparecer na busca.
@@ -152,7 +154,7 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 
 - A página **Minha estante** permite buscar livros em catálogos externos ou cadastrá-los manualmente, acompanhar status e páginas, avaliar, registrar datas e guardar anotações privadas.
 - A capa pode ser preenchida pela busca ou informada por URL. Nome e foto em publicações são reutilizados do perfil e seguem as preferências de privacidade existentes.
-- Livros e anotações ficam privados por padrão. O usuário pode publicar cada livro na Comunidade ou compartilhar os dados do livro pela função nativa do celular/copiando o texto no computador.
+- Livros e anotações ficam privados por padrão. O usuário pode publicar cada livro na Comunidade ou gerar um cartão visual para compartilhar nas redes sociais; as anotações privadas nunca são incluídas.
 - As publicações da estante não incluem anotações pessoais. O Admin Master consulta a lista de livros e estatísticas por membro por uma função SQL autorizada; anotações privadas ficam em tabela separada, inacessível a outros membros e ao administrador.
 - As estatísticas pessoais da estante resumem livros cadastrados, leituras em andamento, livros concluídos e páginas registradas.
 - Um usuário autenticado pode registrar quantas páginas leu em cada data.
@@ -181,6 +183,7 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 
 - O ícone de sino no cabeçalho mostra comentários, respostas, curtidas, novos progressos, postagens, resenhas e indicações.
 - O usuário pode marcar todas as notificações como lidas e ativar notificações do navegador.
+- Com push permitido, a pessoa pode ativar lembretes semanais opcionais. Às 10h de Brasília, o app envia uma mensagem carinhosa se não houver progresso nos últimos sete dias.
 - Android e computadores compatíveis podem receber Web Push com o app fechado após instalar o PWA e configurar as chaves VAPID.
 - O iPhone pode oferecer suporte limitado conforme a versão do iOS e o navegador; o sino continua funcionando dentro do app.
 
@@ -191,7 +194,8 @@ O tema editorial usa tons de papel e marfim como base, verde-oliva escuro para n
 - Calcula o percentual de cada membro com o total de páginas da edição individual e agrupa o resultado por edição e paginação.
 - Conta quem cadastrou uma edição separadamente de quem já registrou páginas.
 - Conta membros ativos nos últimos sete dias.
-- Exibe atividade diária somente quando há ao menos três leitores naquele dia; os nomes de animais são aleatórios e não identificam membros.
+- Exibe atividade diária agregada sem nomes e sem exigir uma quantidade mínima de leitores.
+- Inclui distribuição anônima do progresso da leitura atual, gêneros lidos pelo grupo e tempo para concluir livros anteriores.
 - Exibe cartões públicos somente de membros que ativaram explicitamente a publicação.
 - Os cartões de progresso compartilhados podem receber curtidas e comentários de outros membros conectados.
 - Alterar a quantidade registrada em uma data substitui o valor daquela data.
@@ -376,6 +380,7 @@ O script:
 - cria as políticas de upload, leitura autorizada e exclusão de imagens;
 - cria as tabelas e políticas de acesso para as estantes pessoais, mantendo anotações privadas separadas;
 - cria uma função protegida que permite ao Admin Master consultar estatísticas e livros das estantes por membro, sem expor anotações pessoais.
+- cria as métricas coletivas agregadas e agenda as verificações diárias dos lembretes semanais com `pg_cron`.
 
 O script foi escrito para preservar tabelas existentes e adicionar colunas quando necessário. Se já executou uma versão anterior, execute novamente o arquivo completo para aplicar as tabelas, políticas e permissões mais recentes.
 
